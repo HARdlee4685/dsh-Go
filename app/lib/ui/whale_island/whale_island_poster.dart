@@ -1051,7 +1051,7 @@ class _Stamp extends StatelessWidget {
             ),
             const SizedBox(height: 3),
             Text(
-              'DSH Go',
+              '鲸鱼娘',
               style: whaleIslandItalic(size: 9, color: palette.stampInk.withValues(alpha: 0.85), spacing: 0.4),
             ),
           ],

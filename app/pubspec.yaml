@@ -169,6 +169,7 @@ flutter:
           style: italic
 
   assets:
+    - assets/brand/mascot.png
     - assets/licenses/streaming-asr-model-APACHE-2.0.txt
     # Full upstream WebRTC Android release notices, shown by LicenseRegistry.
     - assets/licenses/webrtc-150.7871.04.md

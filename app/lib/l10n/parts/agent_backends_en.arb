@@ -1,7 +1,7 @@
 {
   "agentBackendGroup": "Agent engine",
   "agentBackendDsh": "DSH",
-  "agentBackendDshSubtitle": "Built into DSH Go",
+  "agentBackendDshSubtitle": "Built into 鲸鱼娘",
   "agentBackendDetecting": "Looking for agents on this host…",
   "agentBackendReady": "Ready",
   "agentBackendNeedsLogin": "Sign-in needed",
