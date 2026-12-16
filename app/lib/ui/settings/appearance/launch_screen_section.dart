@@ -24,7 +24,7 @@ import '../../../l10n/l10n.dart';
 import '../../../launch/custom_launch.dart';
 import '../../../launch/launch_import.dart';
 import '../../../launch/launch_media.dart';
-import '../../../launch/launch_motion.dart';
+import '../../../state/launch_motion_state.dart';
 import '../../../state/launch_screen_state.dart';
 import '../../common/brief_notice.dart';
 import '../../common/expand_reveal.dart';
@@ -32,7 +32,6 @@ import '../../common/pressable.dart';
 import '../../launch/launch_editor_page.dart';
 import '../../launch/launch_overlay.dart';
 import '../../launch/launch_preview_page.dart';
-import '../../launch/whale_painter.dart';
 import '../../theme/app_icons.dart';
 import '../../theme/theme.dart';
 import '../settings_widgets.dart';
@@ -80,6 +79,7 @@ class _LaunchScreenSectionState extends ConsumerState<LaunchScreenSection> {
     final l10n = context.l10n;
     final custom = ref.watch(customLaunchProvider).value;
     final on = custom != null && custom.on;
+    final motionOn = ref.watch(launchMotionEnabledProvider).value ?? true;
     final notifier = ref.read(customLaunchProvider.notifier);
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -97,6 +97,14 @@ class _LaunchScreenSectionState extends ConsumerState<LaunchScreenSection> {
               ? () => unawaited(showLaunchEditor(context, custom))
               : () {},
         ),
+        if (!on)
+          SettingsSwitchTile(
+            key: const ValueKey('launch-motion'),
+            title: l10n.launchMotion,
+            subtitle: l10n.launchMotionHint,
+            value: motionOn,
+            onChanged: (v) => unawaited(ref.read(launchMotionEnabledProvider.notifier).set(v)),
+          ),
         ExpandReveal(
           open: on,
           child: Column(
@@ -351,43 +359,22 @@ class _Screen extends StatelessWidget {
 
 /// The default launch screen at rest (the whale's last frame: the mark above the wordmark), in
 /// the system's mode (the launch window follows the system, not the app's own setting).
-class _DefaultMini extends StatefulWidget {
+class _DefaultMini extends StatelessWidget {
   const _DefaultMini();
-
-  @override
-  State<_DefaultMini> createState() => _DefaultMiniState();
-}
-
-class _DefaultMiniState extends State<_DefaultMini> {
-  WhaleScene? _scene;
-
-  @override
-  void dispose() {
-    _scene?.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
     final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
-    if (_scene?.dark != dark) {
-      _scene?.dispose();
-      _scene = WhaleScene(dark: dark, text: Theme.of(context).textTheme.bodyMedium);
-    }
     return _Screen(
       child: ColoredBox(
         color: dark ? LaunchColors.nightTop : LaunchColors.mistTop,
         child: LayoutBuilder(
-          builder: (context, constraints) => CustomPaint(
-            size: constraints.biggest,
-            painter: WhalePainter(
-              scene: _scene!,
-              cover: Rect.fromCenter(
-                center: constraints.biggest.center(Offset.zero),
-                width: LaunchMotion.iconSize,
-                height: LaunchMotion.iconSize,
-              ),
-              progress: const AlwaysStoppedAnimation(1),
+          builder: (context, constraints) => Center(
+            child: Image.asset(
+              'assets/brand/mascot.png',
+              width: constraints.biggest.width * 0.55,
+              height: constraints.biggest.width * 0.55,
+              filterQuality: FilterQuality.none,
             ),
           ),
         ),

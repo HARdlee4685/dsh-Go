@@ -214,8 +214,8 @@ void main() {
     final whale = await room.sessions.ensureForCharacter(companionBundledCharacterKey);
     expect(whale.sessionId, 'a-existing');
     expect(room.sessions.ofCharacter(HostRef.local, null), isNull);
-    const imported = 'import:鲸鱼娘';
-    const workshop = 'workshop:鲸鱼娘';
+    const imported = 'import:小鲸鱼';
+    const workshop = 'workshop:小鲸鱼';
     final creation = Completer<RpcResult>();
     room.a.held['session/create'] = (_) => creation.future;
     final first = room.sessions.ensureForCharacter(imported);

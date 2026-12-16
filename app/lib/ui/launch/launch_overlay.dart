@@ -160,6 +160,8 @@ class _LaunchOverlayState extends State<LaunchOverlay> with TickerProviderStateM
   bool _mediaPlaying = false;
   bool _hushed = false;
   WhaleScene? _whale;
+  ui.Image? _mascot;
+  bool _mascotLoading = false;
 
   LaunchController get _c => widget.controller;
 
@@ -174,6 +176,26 @@ class _LaunchOverlayState extends State<LaunchOverlay> with TickerProviderStateM
       // missed, and the motion's first frame is a blank page.
       if (_c.phase != LaunchPhase.cover) _sync();
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_mascotLoading || _mascot != null) return;
+    _mascotLoading = true;
+    DefaultAssetBundle.of(context)
+        .loadImage('assets/brand/mascot.png')
+        .then((image) {
+          if (!mounted) {
+            image.dispose();
+            return;
+          }
+          setState(() {
+            _mascot = image;
+            _whale?.mascot = image;
+          });
+        })
+        .catchError((Object _) {});
   }
 
   @override
@@ -192,10 +214,11 @@ class _LaunchOverlayState extends State<LaunchOverlay> with TickerProviderStateM
     _custom.dispose();
     _leave.dispose();
     _whale?.dispose();
+    _mascot?.dispose();
     super.dispose();
   }
 
-  bool get _reduced => widget.reduceMotion ?? AppMotion.reduced(context);
+  bool get _reduced => widget.reduceMotion ?? (AppMotion.reduced(context) || !widget.controller.motionEnabled);
 
   /// The system's own 减少动画, without a light phone's (which [_reduced] has too): the user's
   /// launch screen is their own choice, and only this keeps it to its first frame.
@@ -294,6 +317,7 @@ class _LaunchOverlayState extends State<LaunchOverlay> with TickerProviderStateM
             dark: snapshot.dark,
             icon: _c.systemIcon ? snapshot.icon : null,
             text: Theme.of(context).textTheme.bodyMedium,
+            mascot: _mascot,
           ))
         : null;
     return AnnotatedRegion<SystemUiOverlayStyle>(

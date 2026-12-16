@@ -286,7 +286,7 @@ class _Room {
     Directory('${root.path}/pack/character').createSync(recursive: true);
     File('${root.path}/pack/runtime/live2dcubismcore.min.js').writeAsStringSync('core');
     File('${root.path}/pack/character/index.json').writeAsStringSync('[]');
-    File('${root.path}/pack/character/character.json').writeAsStringSync('{"name":"鲸鱼娘"}');
+    File('${root.path}/pack/character/character.json').writeAsStringSync('{"name":"小鲸鱼"}');
     // Both clocks follow the test's fake time, timers and all.
     final start = _clockStarted ??= tester.binding.clock.now();
     CompanionInitiativeClock clock() {
@@ -734,7 +734,7 @@ void main() {
     expect(messages, hasLength(1));
     final input = jsonDecode((messages.single as Map)['content'] as String) as Map;
     expect(input['card'], {'text': '我今天去修琴'});
-    expect(input['persona'], contains('鲸鱼娘'));
+    expect(input['persona'], contains('小鲸鱼'));
     expect(input['invitation'], {
       'message_id': 'room-invitation',
       'source_rev': 1,

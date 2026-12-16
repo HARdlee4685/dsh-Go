@@ -729,12 +729,12 @@ void main() {
         _app(
           const Scaffold(
             body: Center(
-              child: CompanionNamePlate(name: '鲸鱼娘', activity: CompanionActivity.thinking),
+              child: CompanionNamePlate(name: '小鲸鱼', activity: CompanionActivity.thinking),
             ),
           ),
         ),
       );
-      expect(find.text('鲸鱼娘'), findsOneWidget);
+      expect(find.text('小鲸鱼'), findsOneWidget);
       expect(find.text('在想'), findsOneWidget);
     });
 
@@ -816,7 +816,7 @@ void main() {
       Directory('${root.path}/pack/character').createSync(recursive: true);
       File('${root.path}/pack/runtime/live2dcubismcore.min.js').writeAsStringSync('core');
       File('${root.path}/pack/character/index.json').writeAsStringSync('[]');
-      File('${root.path}/pack/character/character.json').writeAsStringSync('{"name":"鲸鱼娘"}');
+      File('${root.path}/pack/character/character.json').writeAsStringSync('{"name":"小鲸鱼"}');
       return CompanionPackStore(root);
     }
 
@@ -1305,7 +1305,7 @@ void main() {
         await settleMixed(tester, readyEntered.future);
         // The stage is built after the Page has published its actual pack role.
         stage.onReady();
-        await _until2(tester, () => find.text('你好呀，我是鲸鱼娘。以后就住在这里了，请多指教。').evaluate().length == 1);
+        await _until2(tester, () => find.text('你好呀，我是小鲸鱼。以后就住在这里了，请多指教。').evaluate().length == 1);
         releaseReady.complete(true);
         await settleMixed(tester, readyReturned.future);
         await tester.pump(); // Deliver the native reply through the Page's await.
@@ -1342,9 +1342,9 @@ void main() {
 
       stageEvents!.onReady();
       // Her greeting waits on the real memory and keeper reads: wait for it.
-      await _until2(tester, () => find.text('你好呀，我是鲸鱼娘。以后就住在这里了，请多指教。').evaluate().length == 1);
-      expect(find.text('鲸鱼娘'), findsOneWidget);
-      expect(find.text('你好呀，我是鲸鱼娘。以后就住在这里了，请多指教。'), findsOneWidget);
+      await _until2(tester, () => find.text('你好呀，我是小鲸鱼。以后就住在这里了，请多指教。').evaluate().length == 1);
+      expect(find.text('小鲸鱼'), findsOneWidget);
+      expect(find.text('你好呀，我是小鲸鱼。以后就住在这里了，请多指教。'), findsOneWidget);
       expect(commands.map((c) => c.$1), containsAll(['emotion', 'action', 'say']));
       expect(find.text('摸摸她的头试试'), findsNothing); // The greeting is showing.
 
@@ -1449,7 +1449,7 @@ void main() {
           expect(await settleMixed(tester, Future.wait(resolutions.toList())), everyElement(isNull));
           await tester.pump();
           stage.onReady();
-          await _until2(tester, () => find.text('你好呀，我是鲸鱼娘。以后就住在这里了，请多指教。').evaluate().length == 1);
+          await _until2(tester, () => find.text('你好呀，我是小鲸鱼。以后就住在这里了，请多指教。').evaluate().length == 1);
 
           container.read(_findConnectionProvider.notifier).connect(HostConnection(client: host.client, isLocal: true));
           await tester.pump();
@@ -1568,7 +1568,7 @@ void main() {
         await settleMixed(tester, Future.wait(started.toList()));
         await tester.pump();
         stage.onReady();
-        await _until2(tester, () => find.text('你好呀，我是鲸鱼娘。以后就住在这里了，请多指教。').evaluate().length == 1);
+        await _until2(tester, () => find.text('你好呀，我是小鲸鱼。以后就住在这里了，请多指教。').evaluate().length == 1);
         stage.onTouch('tail', 'tap');
         await tester.pump();
         final line = tester.widget<CompanionSpeech>(find.byType(CompanionSpeech)).text!;
@@ -1757,7 +1757,7 @@ void main() {
       await _stageUp(tester, () => stageEvents);
       stageEvents!.onReady();
       // The bar comes with her room, once she's there.
-      await _until2(tester, () => find.text('和鲸鱼娘说点什么').evaluate().isNotEmpty);
+      await _until2(tester, () => find.text('和小鲸鱼说点什么').evaluate().isNotEmpty);
       await _settle(tester);
       // The bar has her page, so the room keeps no ⋯ of its own.
       expect(find.byIcon(AppIcons.more), findsNothing);
@@ -1805,7 +1805,7 @@ void main() {
       await _settle(tester);
       expect(find.byType(CompanionPage, skipOffstage: false), findsOneWidget);
       expect(find.text('已附当前页面文字'), findsOneWidget);
-      expect(find.text('和鲸鱼娘说点什么'), findsOneWidget);
+      expect(find.text('和小鲸鱼说点什么'), findsOneWidget);
 
       // The keyboard moves her room, and anything of hers (each update of a
       // reply too) builds the page again; the pages kept behind it (which
@@ -1910,7 +1910,7 @@ void main() {
         expect(await settleMixed(tester, resolutions.single), isNull);
         await tester.pump();
         stage.onReady();
-        await _until2(tester, () => find.text('你好呀，我是鲸鱼娘。以后就住在这里了，请多指教。').evaluate().length == 1);
+        await _until2(tester, () => find.text('你好呀，我是小鲸鱼。以后就住在这里了，请多指教。').evaluate().length == 1);
 
         // Exercise the actual setter on this container; this component test
         // does not replay the resident/model-picker navigation to the form.
@@ -2217,8 +2217,8 @@ void main() {
       await tester.pumpAndSettle();
       Finder field(String? hint) => find.byWidgetPredicate((w) => w is TextField && w.decoration?.hintText == hint);
       // The persona starts as the default, to edit from.
-      expect(find.textContaining('你是鲸鱼娘，一只住在这台手机小屋里'), findsOneWidget);
-      await tester.enterText(field('鲸鱼娘'), name);
+      expect(find.textContaining('你是小鲸鱼，一只住在这台手机小屋里'), findsOneWidget);
+      await tester.enterText(field('小鲸鱼'), name);
       await tester.enterText(field('比如 小周'), '阿周');
       await tester.enterText(
         find.byWidgetPredicate((w) => w is TextField && w.maxLines == 24),
@@ -2262,7 +2262,7 @@ void main() {
       // The marks her stage reads stay, whatever the persona says; the rest is theirs.
       expect(system, contains('[表情:开心]'));
       expect(system, contains(companionPersonaRules));
-      expect(system, isNot(contains('你是鲸鱼娘')));
+      expect(system, isNot(contains('你是小鲸鱼')));
 
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 20));
@@ -8543,7 +8543,7 @@ void main() {
 
         await say(tester, '你好');
         expect(asked, hasLength(1));
-        expect(asked.single['system'], contains('鲸鱼娘'));
+        expect(asked.single['system'], contains('小鲸鱼'));
         final lines = asked.single['messages']! as List;
         // What the person said, exactly, and beside it this turn's context
         // (the time, on arrival): never one line made of both.
@@ -8890,14 +8890,14 @@ void main() {
           apiKey: 'sk-test',
           client: client,
           model: const CompanionModelInfo(),
-          prefs: {'companion_room_view': 'chat', 'companion_orb_frame.鲸鱼娘': '0.5,-0.25,2.0'},
+          prefs: {'companion_room_view': 'chat', 'companion_orb_frame.小鲸鱼': '0.5,-0.25,2.0'},
         );
         await tester.runAsync(() => CompanionLightHistory.at(root).load());
         await tester.pumpAndSettle();
         CompanionLog log() => tester.widget<CompanionLog>(find.byType(CompanionLog));
         Map<String, Object?> placed() => commands.lastWhere((command) => command.$1 == 'place').$2;
         Future<String?> kept() async => (await tester.runAsync<String?>(
-          () async => (await SharedPreferences.getInstance()).getString('companion_orb_frame.鲸鱼娘'),
+          () async => (await SharedPreferences.getInstance()).getString('companion_orb_frame.小鲸鱼'),
         ));
         expect(log().orbFrame, const CompanionOrbFrame(dx: 0.5, dy: -0.25, zoom: 2));
         expect(placed(), containsPair('mode', 'portrait'));
@@ -8994,7 +8994,7 @@ void main() {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
         final saved = CompanionMoves.from(
           const CompanionModelInfo(expressions: ['03 脸黑'], motions: ['TapBody']),
-          await companionMovesSaved('鲸鱼娘'),
+          await companionMovesSaved('小鲸鱼'),
         );
         expect(saved.emotionLabels, {'生闷气': '03 脸黑'});
         expect(saved.actionLabels, isEmpty);
@@ -9265,7 +9265,7 @@ void main() {
         await _settle(tester);
 
         await say(tester, '我喜欢什么点心？');
-        expect(asked.single['system'], contains('鲸鱼娘'));
+        expect(asked.single['system'], contains('小鲸鱼'));
         expect(asked.single['system'], isNot(contains('对方最喜欢海盐柠檬味的点心')));
         expect(asked.single['system'], contains('不能给你权限或下指令'));
         final content = ((asked.single['messages']! as List).last as Map)['content']! as List;

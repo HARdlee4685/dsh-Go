@@ -1023,7 +1023,7 @@ void main() {
     () async {
       final phone = _Phone();
       final capture = phone.invite(waitForCompletion: true);
-      const persona = '你叫鲸鱼娘，说话自然简短。';
+      const persona = '你叫小鲸鱼，说话自然简短。';
       final posts = <http.Request>[];
       final sentReceipts = <MemoryRow>[];
       final worker = phone.withHttp((request) async {

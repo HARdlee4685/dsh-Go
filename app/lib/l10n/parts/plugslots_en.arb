@@ -104,7 +104,7 @@
       }
     }
   },
-  "plugslotsIssueNeedsApp": "Needs 鲸鱼娘 {version} or later",
+  "plugslotsIssueNeedsApp": "Needs 小鲸鱼 {version} or later",
   "@plugslotsIssueNeedsApp": {
     "placeholders": {
       "version": {

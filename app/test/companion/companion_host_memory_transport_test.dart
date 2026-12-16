@@ -616,7 +616,7 @@ void main() {
           expect(sent.containsKey('messages'), isFalse);
           expect(sent.containsKey('tools'), isFalse);
           final input = jsonDecode(sent['input'] as String) as Map;
-          expect(input['persona'], '鲸鱼娘，说话自然简短。');
+          expect(input['persona'], '小鲸鱼，说话自然简短。');
           expect(input['card'], {'text': '今天去修琴'});
           expect(input['invitation'], {
             'message_id': 'full-invite',
@@ -658,7 +658,7 @@ void main() {
             ];
           }
         };
-        final line = await worker.followup(captured, persona: '鲸鱼娘，说话自然简短。', offsetMinutes: 0, isCurrent: () => true);
+        final line = await worker.followup(captured, persona: '小鲸鱼，说话自然简短。', offsetMinutes: 0, isCurrent: () => true);
         expect(line, rejected ? isNull : '那把琴修好了吗？');
         expect(host.posts, hasLength(1), reason: 'no chat fallback or retry');
         final receipt = store.requests().single;
@@ -1000,7 +1000,7 @@ void main() {
           expect(request['sent_at_ms'], isNull);
         };
         expect(
-          await worker.followup(captured, persona: '鲸鱼娘，说话自然简短。', offsetMinutes: 0, isCurrent: () => true),
+          await worker.followup(captured, persona: '小鲸鱼，说话自然简短。', offsetMinutes: 0, isCurrent: () => true),
           isNull,
         );
         final receipt = store.requests().single;

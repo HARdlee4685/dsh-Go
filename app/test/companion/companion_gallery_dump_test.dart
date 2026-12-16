@@ -93,7 +93,7 @@ void main() {
       Directory('${root.path}/pack/character').createSync(recursive: true);
       File('${root.path}/pack/runtime/live2dcubismcore.min.js').writeAsStringSync('core');
       File('${root.path}/pack/character/index.json').writeAsStringSync('[]');
-      File('${root.path}/pack/character/character.json').writeAsStringSync('{"name":"鲸鱼娘"}');
+      File('${root.path}/pack/character/character.json').writeAsStringSync('{"name":"小鲸鱼"}');
       final shot = GlobalKey();
       CompanionStageEvents? events;
       final base = buildDarkTheme();
@@ -153,9 +153,9 @@ void main() {
       final at7 = DateTime(today.year, today.month, today.day, 19);
       final tomorrow9 = DateTime(today.year, today.month, today.day + 1, 9);
       for (final (dark, name, due, file) in [
-        (false, '鲸鱼娘', at7.isAfter(today) ? at7 : tomorrow9, 'reminder'),
-        (true, '鲸鱼娘', tomorrow9, 'tomorrow'),
-        (false, '鲸鱼娘', null, 'quiet'),
+        (false, '小鲸鱼', at7.isAfter(today) ? at7 : tomorrow9, 'reminder'),
+        (true, '小鲸鱼', tomorrow9, 'tomorrow'),
+        (false, '小鲸鱼', null, 'quiet'),
         (false, null, null, 'unnamed'),
       ]) {
         SharedPreferences.setMockInitialValues({'companion_name': ?name});

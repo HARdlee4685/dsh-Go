@@ -26,6 +26,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'custom_launch.dart';
 import 'launch_media.dart';
@@ -209,6 +210,7 @@ class LaunchController extends ChangeNotifier {
     this.channel = const LaunchChannel(),
     this.handOverWait = const Duration(milliseconds: 700),
     this.native = true,
+    this.motionEnabled = true,
   });
 
   /// This cold start's launch screen; null once it is gone or when there is none.
@@ -227,6 +229,9 @@ class LaunchController extends ChangeNotifier {
 
   /// Talks to the native side (false: a preview inside the app).
   final bool native;
+
+  /// Whether the default launch screen plays its animation (false: static icon).
+  final bool motionEnabled;
 
   LaunchPhase _phase = LaunchPhase.cover;
   LaunchPhase get phase => _phase;
@@ -295,7 +300,19 @@ class LaunchController extends ChangeNotifier {
         snapshot.icon?.dispose();
         return null;
       }
-      final controller = LaunchController(snapshot: snapshot, custom: custom, channel: channel);
+      var motionEnabled = true;
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        motionEnabled = prefs.getBool('launch_motion_enabled') ?? true;
+      } on Object {
+        // Defaults to the animation when preferences are unavailable.
+      }
+      final controller = LaunchController(
+        snapshot: snapshot,
+        custom: custom,
+        channel: channel,
+        motionEnabled: motionEnabled,
+      );
       channel.listen(controller.handOver);
       if (custom != null) unawaited(controller.openMedia(screen ?? _screen()));
       active.value = controller;
@@ -401,7 +418,7 @@ class LaunchController extends ChangeNotifier {
   /// What the launch screen still covers (before the hand-over too), with motion allowed: its
   /// whole round on every cold start of the app, whatever the engine is doing (the user's own
   /// picture opening, then however long it is; the default whale, 4.3 s).
-  bool get _coldHold => !_skipped && !_reduced;
+  bool get _coldHold => !_skipped && !_reduced && motionEnabled;
 
   /// Whether the launch screen stays although the app is ready: until its motion has played its
   /// round (the engine running, starting or off). A tap ends it.

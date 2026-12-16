@@ -475,7 +475,7 @@ void main() {
       Directory('${root.path}/pack/character').createSync(recursive: true);
       File('${root.path}/pack/runtime/live2dcubismcore.min.js').writeAsStringSync('core');
       File('${root.path}/pack/character/index.json').writeAsStringSync('[]');
-      File('${root.path}/pack/character/character.json').writeAsStringSync('{"name":"鲸鱼娘"}');
+      File('${root.path}/pack/character/character.json').writeAsStringSync('{"name":"小鲸鱼"}');
       final commands = <(String, Map<String, Object?>)>[];
       CompanionStageEvents? stage;
       await tester.pumpWidget(
@@ -512,7 +512,7 @@ void main() {
       }
       // The greeting, aloud.
       final greeting = calls.where((c) => c.method == 'speak').single.arguments as Map;
-      expect(greeting['text'], '你好呀，我是鲸鱼娘。以后就住在这里了，请多指教。');
+      expect(greeting['text'], '你好呀，我是小鲸鱼。以后就住在这里了，请多指教。');
       expect(greeting['flush'], isTrue);
 
       await tester.pump(const Duration(seconds: 8));

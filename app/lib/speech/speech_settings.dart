@@ -135,6 +135,7 @@ enum CallVisual { ring, mono, glass }
 
 class CallSettings {
   const CallSettings({
+    this.enabled = true,
     this.bargeIn = true,
     this.spoken = true,
     this.speaker = true,
@@ -145,6 +146,9 @@ class CallSettings {
     this.pause = CallPause.normal,
     this.background = true,
   });
+
+  /// Whether 语音通话 is shown and available in the main chat UI.
+  final bool enabled;
 
   /// Speaking over her stops her (else what is said while she talks is ignored).
   final bool bargeIn;
@@ -172,6 +176,7 @@ class CallSettings {
   final bool background;
 
   CallSettings copyWith({
+    bool? enabled,
     bool? bargeIn,
     bool? spoken,
     bool? speaker,
@@ -182,6 +187,7 @@ class CallSettings {
     CallPause? pause,
     bool? background,
   }) => CallSettings(
+    enabled: enabled ?? this.enabled,
     bargeIn: bargeIn ?? this.bargeIn,
     spoken: spoken ?? this.spoken,
     speaker: speaker ?? this.speaker,
@@ -211,6 +217,7 @@ class CallSettingsController extends Notifier<CallSettings> {
       final json = raw == null ? null : jsonDecode(raw);
       if (json is! Map || !ref.mounted) return;
       state = CallSettings(
+        enabled: json['enabled'] != false,
         bargeIn: json['bargeIn'] != false,
         spoken: json['spoken'] != false,
         speaker: json['speaker'] != false,
@@ -252,6 +259,7 @@ class CallSettingsController extends Notifier<CallSettings> {
     await prefs.setString(
       _key,
       jsonEncode({
+        'enabled': next.enabled,
         'bargeIn': next.bargeIn,
         'spoken': next.spoken,
         'speaker': next.speaker,

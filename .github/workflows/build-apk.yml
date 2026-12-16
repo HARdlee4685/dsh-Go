@@ -191,15 +191,15 @@ jobs:
             echo ""
             echo "**固定定制项**"
             echo ""
-            echo "- 应用名 鲸鱼娘；包名 \`io.github.ccch1mneyyy.dsh_app\`（上游默认）"
+            echo "- 应用名 小鲸鱼；包名 \`io.github.ccch1mneyyy.dsh_app\`（上游默认）"
             echo "- 签名：jingniang 固定密钥"
-            echo "- 图标：鲸鱼娘桌面图标（纯白底）与透明白剪影通知图标"
+            echo "- 图标：小鲸鱼桌面图标（纯白底）与透明白剪影通知图标"
           } > "$RUNNER_TEMP/notes.md"
 
           cat "$RUNNER_TEMP/notes.md"
           gh release create "$TAG" "$APK" \
             --repo "$REPO" \
-            --title "鲸鱼娘 $TAG" \
+            --title "小鲸鱼 $TAG" \
             --notes-file "$RUNNER_TEMP/notes.md"
 
   notify:
@@ -234,12 +234,12 @@ jobs:
             REL_JSON=$(gh api "repos/$REPO/releases/latest" 2>/dev/null || true)
             REL_TAG=$(echo "$REL_JSON" | jq -r '.tag_name // empty' 2>/dev/null || true)
             REL_URL=$(echo "$REL_JSON" | jq -r '.html_url // empty' 2>/dev/null || true)
-            MSG=$(printf '✅ 鲸鱼娘 APK 构建成功\n仓库: %s\n提交: %s %s\nRelease: %s\n%s\nRun: %s' "$REPO" "$SHORT" "$SUBJECT" "${REL_TAG:-未知}" "${REL_URL:-}" "$RUN_URL")
+            MSG=$(printf '✅ 小鲸鱼 APK 构建成功\n仓库: %s\n提交: %s %s\nRelease: %s\n%s\nRun: %s' "$REPO" "$SHORT" "$SUBJECT" "${REL_TAG:-未知}" "${REL_URL:-}" "$RUN_URL")
           else
             FAILED=""
             [ "$SYNC_RESULT" = "success" ] || FAILED="$FAILED sync-upstream"
             [ "$BUILD_RESULT" = "success" ] || FAILED="$FAILED build-apk"
-            MSG=$(printf '❌ 鲸鱼娘 APK 构建失败\n仓库: %s\n提交: %s %s\n失败任务:%s\nRun: %s' "$REPO" "$SHORT" "$SUBJECT" "${FAILED:- 未知}" "$RUN_URL")
+            MSG=$(printf '❌ 小鲸鱼 APK 构建失败\n仓库: %s\n提交: %s %s\n失败任务:%s\nRun: %s' "$REPO" "$SHORT" "$SUBJECT" "${FAILED:- 未知}" "$RUN_URL")
             LOGS=$(gh run view "$RUN_ID" --repo "$REPO" --log-failed 2>/dev/null || true)
             if echo "$LOGS" | grep -qiE '401|unauthorized|invalid[ _-]?api[ _-]?key|api key.*(invalid|expired)|authentication failed|deepseek'; then
               MSG=$(printf '%s\n⚠️ 日志出现模型/鉴权错误，可能由 DSH 无法正常运行（模型 key 失效）导致构建失败。' "$MSG")

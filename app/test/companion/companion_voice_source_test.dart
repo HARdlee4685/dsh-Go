@@ -186,13 +186,13 @@ void main() {
       const settings = CompanionVoiceSettings(
         source: CompanionVoiceSource.custom,
         customUrl: 'http://192.168.1.5:9880/tts',
-        customHeaders: 'X-Token: abc\nbroken line\nX-Speaker: 鲸鱼娘',
+        customHeaders: 'X-Token: abc\nbroken line\nX-Speaker: 小鲸鱼',
         customBody: '{"text": "{text}", "lang": "zh"}',
       );
       final audio = await fetchCompanionVoice(settings, '她说"你好"\n然后笑了', client);
       expect(sent.method, 'POST');
       expect(sent.headers['X-Token'], 'abc');
-      expect(sent.headers['X-Speaker'], '鲸鱼娘');
+      expect(sent.headers['X-Speaker'], '小鲸鱼');
       expect(jsonDecode(sent.body), {'text': '她说"你好"\n然后笑了', 'lang': 'zh'});
       expect(audio.ext, 'mp3');
     });

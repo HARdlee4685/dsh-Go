@@ -23,6 +23,7 @@ import '../../runtime/local_footprint.dart' show RuntimeMissing;
 import '../../runtime/runtime_bridge.dart' show RuntimePhase;
 import '../../runtime/runtime_state.dart' show localRuntimeProvider;
 import '../../speech/read_aloud.dart';
+import '../../speech/speech_settings.dart';
 import '../speech/voice_call_page.dart';
 import '../../state/agents_state.dart' show subagentParentProvider;
 import '../../state/attachments.dart';
@@ -1185,7 +1186,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
         sessionId: sessionId,
         contextUse: (fraction: usage?.contextFraction, used: usage?.contextTokens, window: usage?.contextWindow),
         generate: ref.read(mediaPluginProvider) != MediaPluginState.absent,
-        call: true,
+        call: ref.read(callSettingsProvider).enabled,
       );
       if (choice is CallChoice) {
         if (ownsDraft() && mounted) await _startCall(ownsDraft);
@@ -2138,7 +2139,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                           Feel.tick();
                           ref.read(currentSessionProvider.notifier).select(null);
                         },
-                  onCall: isChild ? null : _callFromHeader,
+                  onCall: isChild || !ref.watch(callSettingsProvider.select((s) => s.enabled))
+                      ? null
+                      : _callFromHeader,
                   // The title pill opens the whole session's details (on a
                   // wide window it folds and unfolds the panel beside us).
                   onTitleTap: sessionId == null ? null : () => SessionDetailPage.open(context, sessionId, toggle: true),

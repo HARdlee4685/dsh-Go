@@ -13,7 +13,7 @@ void main() {
     );
     await tester.pumpWidget(
       testApp(
-        const Scaffold(body: PorchPage(herName: '鲸鱼娘')),
+        const Scaffold(body: PorchPage(herName: '小鲸鱼')),
         overrides: [
           companionSocialProvider.overrideWith(() => social),
           oceanPulseProvider.overrideWith((ref) => Stream.value(const OceanPulse(online: 3, today: 12))),
@@ -48,7 +48,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text(h0.text), findsOneWidget);
-    expect(find.text('鲸鱼娘在想下一句…'), findsOneWidget);
+    expect(find.text('小鲸鱼在想下一句…'), findsOneWidget);
     expect(find.text('等${host.fishName}回话…'), findsNothing);
 
     social.converse([g0, h0, g1, h1]);
@@ -57,7 +57,7 @@ void main() {
     for (final line in [g0, h0, g1, h1]) {
       expect(find.text(line.text), findsOneWidget);
     }
-    expect(find.text('鲸鱼娘在写这趟的手账…'), findsOneWidget);
+    expect(find.text('小鲸鱼在写这趟的手账…'), findsOneWidget);
   });
 
   testWidgets('a line her model did not give waits for the owner to retry', (tester) async {

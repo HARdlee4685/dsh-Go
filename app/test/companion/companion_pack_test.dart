@@ -13,7 +13,7 @@ Map<String, List<int>> _runtime() => {_core: utf8.encode('core'), 'runtime/cubis
 Map<String, List<int>> _character() => {
   'character/m.model3.json': utf8.encode('{}'),
   'character/m.moc3': [1, 2, 3],
-  'character/character.json': utf8.encode('{"name":"鲸鱼娘","author":"某人"}'),
+  'character/character.json': utf8.encode('{"name":"小鲸鱼","author":"某人"}'),
   'character/贴图 1/texture_00.png': [4, 5],
 };
 
@@ -66,7 +66,7 @@ void main() {
     final index = jsonDecode(File('${store.pack.path}/character/index.json').readAsStringSync()) as List;
     expect(index, contains('m.model3.json'));
     final character = await store.character();
-    expect(character.name, '鲸鱼娘');
+    expect(character.name, '小鲸鱼');
     expect(character.author, '某人');
     expect(character.license, isNull);
   });

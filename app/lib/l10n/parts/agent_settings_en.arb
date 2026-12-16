@@ -32,7 +32,7 @@
     }
   },
   "agentSettingsUpdate": "Update",
-  "agentSettingsUpdateHint": "This version is too old; update to the one 鲸鱼娘 supports",
+  "agentSettingsUpdateHint": "This version is too old; update to the one 小鲸鱼 supports",
   "agentSettingsUpdating": "Updating…",
   "agentSettingsInstall": "Install",
   "agentSettingsUpdateUnsupported": "{name} can't be updated automatically on this host",
@@ -110,7 +110,7 @@
     }
   },
   "agentApiKeysLoadFailed": "Couldn't read the saved keys",
-  "agentApiKeysUnsupported": "This host doesn't take API keys yet. Update 鲸鱼娘 there and try again.",
+  "agentApiKeysUnsupported": "This host doesn't take API keys yet. Update 小鲸鱼 there and try again.",
   "agentsTitle": "Agents",
   "agentsReady": "{count, plural, one{1 ready} other{{count} ready}}",
   "agentsInUse": "In use",

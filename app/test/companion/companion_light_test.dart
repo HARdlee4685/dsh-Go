@@ -123,7 +123,7 @@ void main() {
       final words = await streamCompanionReply(
         client: client,
         apiKey: 'sk-test',
-        system: '你是鲸鱼娘',
+        system: '你是小鲸鱼',
         lines: const [CompanionLine.user('你好')],
       ).toList();
       expect(words.join(), '[表情:开心]你来啦。');
@@ -133,7 +133,7 @@ void main() {
       expect(body['model'], 'deepseek-flash');
       expect(body['stream'], isTrue);
       expect(body['thinking'], {'type': 'disabled'});
-      expect(body['system'], '你是鲸鱼娘');
+      expect(body['system'], '你是小鲸鱼');
       expect(body['messages'], [
         {'role': 'user', 'content': '你好'},
       ]);

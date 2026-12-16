@@ -28,7 +28,7 @@ void main() {
       final social = FakeSocialController(sampleSocialState());
       await tester.pumpWidget(
         testApp(
-          const Scaffold(body: PorchPage(herName: '鲸鱼娘')),
+          const Scaffold(body: PorchPage(herName: '小鲸鱼')),
           overrides: [
             companionSocialProvider.overrideWith(() => social),
             oceanPulseProvider.overrideWith((ref) => Stream.value(const OceanPulse(online: 3, today: 12))),

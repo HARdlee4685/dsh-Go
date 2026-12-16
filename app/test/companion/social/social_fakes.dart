@@ -225,7 +225,7 @@ VisitPostcard _copy(VisitPostcard p, {bool? read, bool? kept}) => VisitPostcard(
 
 const sampleMyCard = SocialCard(
   fishId: 'a1b2c3d4e5f60718293a',
-  fishName: '鲸鱼娘',
+  fishName: '小鲸鱼',
   ownerAlias: '烟囱',
   publicPersona: '喜欢在雨天听黑胶、偶尔帮主人盯编译进度的慢热小鲸鱼。',
   tags: ['Flutter', '科幻', '手冲咖啡'],
@@ -280,7 +280,7 @@ final samplePostcards = [
     guest: sampleNeighbors[0].card,
     host: sampleMyCard,
     at: DateTime(2026, 12, 9, 14, 20),
-    report: '烟囱你好！今天带着一包桂花茶来你家坐了坐。鲸鱼娘给我看了窗台上的黑胶，我们一起听完了半张《深海》。临走时她送了我一颗被雨洗亮的鹅卵石，我会把它放在书架上。',
+    report: '烟囱你好！今天带着一包桂花茶来你家坐了坐。小鲸鱼给我看了窗台上的黑胶，我们一起听完了半张《深海》。临走时她送了我一颗被雨洗亮的鹅卵石，我会把它放在书架上。',
     guestGift: '桂花茶',
     hostGift: '雨洗过的鹅卵石',
     transcript: const [

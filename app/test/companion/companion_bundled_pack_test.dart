@@ -26,7 +26,7 @@ final _files = <String, List<int>>{
   'runtime/cubism-framework.js': utf8.encode('fw'),
   'character/m.model3.json': utf8.encode('{}'),
   'character/m.moc3': [1, 2, 3],
-  'character/character.json': utf8.encode('{"name":"鲸鱼娘"}'),
+  'character/character.json': utf8.encode('{"name":"小鲸鱼"}'),
 };
 
 String get _runtime => runtimeDigest({

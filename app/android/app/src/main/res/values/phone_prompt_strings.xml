@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="phone_prompt_approval_title">鲸鱼娘 · Approval</string>
-    <string name="phone_prompt_review_title">鲸鱼娘 · Review needed</string>
-    <string name="phone_prompt_native_title">鲸鱼娘 · Phone control</string>
+    <string name="phone_prompt_approval_title">小鲸鱼 · Approval</string>
+    <string name="phone_prompt_review_title">小鲸鱼 · Review needed</string>
+    <string name="phone_prompt_native_title">小鲸鱼 · Phone control</string>
     <string name="phone_confirm_plan_apps">Allow DSH to operate these apps during this task?\n%1$s</string>
-    <string name="phone_prompt_handoff_title">鲸鱼娘 · Your turn</string>
+    <string name="phone_prompt_handoff_title">小鲸鱼 · Your turn</string>
     <string name="phone_prompt_allow_once">Allow once</string>
     <string name="phone_prompt_allow_app">Allow this turn</string>
     <string name="phone_prompt_reject">Cancel</string>
@@ -14,7 +14,7 @@
     <string name="phone_prompt_continue">Continue</string>
     <string name="phone_prompt_remaining">%1$d s remaining · no response will not allow an action</string>
     <string name="phone_prompt_result_channel">Phone control results</string>
-    <string name="phone_prompt_result_title">鲸鱼娘 · Task complete</string>
+    <string name="phone_prompt_result_title">小鲸鱼 · Task complete</string>
     <string name="phone_prompt_result_text">View results</string>
     <string name="phone_skill_draft_title">DSH learned a new procedure: %1$s</string>
     <string name="phone_skill_draft_open">Tap to review the draft in this chat.</string>

@@ -55,7 +55,7 @@
   "workshopAbout": "About",
   "workshopNoDescription": "The author didn't write a description.",
   "workshopSource": "Source",
-  "workshopMinApp": "Needs 鲸鱼娘 {version} or later.",
+  "workshopMinApp": "Needs 小鲸鱼 {version} or later.",
   "@workshopMinApp": {
     "placeholders": {
       "version": {

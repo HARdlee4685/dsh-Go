@@ -89,8 +89,8 @@ void main() {
   test('kept per character, whatever its name', () async {
     final moves = CompanionMoves.from(_info, const {});
     final renamed = moves.replaced(moves.motions.firstWhere((m) => m.raw == 'TapBody').copyWith(label: '拍拍'));
-    await companionMovesSave('鲸鱼娘 / 2', renamed);
-    final back = CompanionMoves.from(_info, await companionMovesSaved('鲸鱼娘 / 2'));
+    await companionMovesSave('小鲸鱼 / 2', renamed);
+    final back = CompanionMoves.from(_info, await companionMovesSaved('小鲸鱼 / 2'));
     expect(back.actionLabels, {'拍拍': 'TapBody'});
     expect(await companionMovesSaved('别人'), isEmpty);
   });

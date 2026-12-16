@@ -174,7 +174,7 @@ Future<GlobalKey> _porch(
             body: CompanionRoomBackdrop(
               appearance: appearance,
               forSubpage: true,
-              child: const PorchPage(herName: '鲸鱼娘'),
+              child: const PorchPage(herName: '小鲸鱼'),
             ),
           ),
         ),
@@ -209,7 +209,7 @@ void main() {
       Directory('${root.path}/pack/character').createSync(recursive: true);
       File('${root.path}/pack/runtime/live2dcubismcore.min.js').writeAsStringSync('core');
       File('${root.path}/pack/character/index.json').writeAsStringSync('[]');
-      File('${root.path}/pack/character/character.json').writeAsStringSync('{"name":"鲸鱼娘"}');
+      File('${root.path}/pack/character/character.json').writeAsStringSync('{"name":"小鲸鱼"}');
     });
 
     for (final light in [false, true]) {

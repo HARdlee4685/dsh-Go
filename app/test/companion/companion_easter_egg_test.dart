@@ -38,7 +38,7 @@ void main() {
     Directory('${root.path}/pack/character').createSync(recursive: true);
     File('${root.path}/pack/runtime/live2dcubismcore.min.js').writeAsStringSync('core');
     File('${root.path}/pack/character/index.json').writeAsStringSync('[]');
-    File('${root.path}/pack/character/character.json').writeAsStringSync(jsonEncode({'name': '鲸鱼娘'}));
+    File('${root.path}/pack/character/character.json').writeAsStringSync(jsonEncode({'name': '小鲸鱼'}));
 
     final initialEgg = const EasterEggState(
       unlockedAtMs: 1796630400000,
@@ -122,7 +122,7 @@ void main() {
     Directory('${root.path}/pack/character').createSync(recursive: true);
     File('${root.path}/pack/runtime/live2dcubismcore.min.js').writeAsStringSync('core');
     File('${root.path}/pack/character/index.json').writeAsStringSync('[]');
-    File('${root.path}/pack/character/character.json').writeAsStringSync(jsonEncode({'name': '鲸鱼娘'}));
+    File('${root.path}/pack/character/character.json').writeAsStringSync(jsonEncode({'name': '小鲸鱼'}));
 
     const initialEgg = EasterEggState(
       stargazer: StargazerRecord(
@@ -194,7 +194,7 @@ void main() {
     Directory('${root.path}/pack/character').createSync(recursive: true);
     File('${root.path}/pack/runtime/live2dcubismcore.min.js').writeAsStringSync('core');
     File('${root.path}/pack/character/index.json').writeAsStringSync('[]');
-    File('${root.path}/pack/character/character.json').writeAsStringSync(jsonEncode({'name': '鲸鱼娘'}));
+    File('${root.path}/pack/character/character.json').writeAsStringSync(jsonEncode({'name': '小鲸鱼'}));
 
     const initialEgg = EasterEggState(
       badges: {EasterEggBadgeId.workshopCreator: 1796083200000},
