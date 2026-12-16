@@ -183,19 +183,26 @@ class _LaunchOverlayState extends State<LaunchOverlay> with TickerProviderStateM
     super.didChangeDependencies();
     if (_mascotLoading || _mascot != null) return;
     _mascotLoading = true;
-    DefaultAssetBundle.of(context)
-        .loadImage('assets/brand/mascot.png')
-        .then((image) {
-          if (!mounted) {
-            image.dispose();
-            return;
-          }
-          setState(() {
-            _mascot = image;
-            _whale?.mascot = image;
-          });
-        })
-        .catchError((Object _) {});
+    unawaited(_loadMascot(DefaultAssetBundle.of(context)));
+  }
+
+  Future<void> _loadMascot(AssetBundle bundle) async {
+    try {
+      final data = await bundle.load('assets/brand/mascot.png');
+      final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+      final frame = await codec.getNextFrame();
+      codec.dispose();
+      if (!mounted) {
+        frame.image.dispose();
+        return;
+      }
+      setState(() {
+        _mascot = frame.image;
+        _whale?.mascot = frame.image;
+      });
+    } on Object {
+      // Leave the launch motion without the mascot image.
+    }
   }
 
   @override
