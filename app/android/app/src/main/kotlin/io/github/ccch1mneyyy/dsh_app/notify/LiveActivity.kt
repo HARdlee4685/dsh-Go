@@ -708,16 +708,22 @@ object LiveActivity {
         }
         val badgeSubText = if (processingApproval) null else liveBadgeSubText(c.badgeCount, locked)
         val expandedBody = formatLiveExpandedBody(bodyText, c.badgeCount, locked, processingApproval)
+        // The island shows the short status title (v1 behaviour); the full title moves into the body.
+        val shortStatus = (c.chipWords ?: c.chip)?.take(6) ?: AppStrings.APP_NAME
+        val displayText = listOfNotNull(
+            c.title.takeIf { it.isNotEmpty() && it != shortStatus },
+            expandedBody.takeIf { it.isNotEmpty() },
+        ).joinToString(" · ")
         val builder = Notification.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_dsh)
             .setColor(color)
-            .setContentTitle(PhoneNotificationMarker.label(c.title))
-            .setContentText(bodyText.ifEmpty { null })
+            .setContentTitle(PhoneNotificationMarker.label(shortStatus))
+            .setContentText(displayText.ifEmpty { null })
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(if (c.busy) Notification.CATEGORY_PROGRESS else Notification.CATEGORY_STATUS)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
-            .setPublicVersion(publicVersion(ctx, c, color))
+            .setPublicVersion(publicVersion(ctx, c, color, shortStatus))
             .setContentIntent(openIntent(ctx, c))
             .setTimeoutAfter(if (c.ending) ENDING_TIMEOUT_MS else TIMEOUT_MS)
             .addExtras(Bundle().apply { putBoolean(EXTRA_REQUEST_PROMOTED_ONGOING, true) })
@@ -732,14 +738,14 @@ object LiveActivity {
                         .setProgressSegments(listOf(Notification.ProgressStyle.Segment(1).setColor(color)))
                         .setProgressIndeterminate(true)
                 } else {
-                    Notification.BigTextStyle().bigText(expandedBody)
+                    Notification.BigTextStyle().bigText(displayText)
                 },
             )
             c.chipWords?.let(builder::setShortCriticalText)
         } else if (c.busy) {
             builder.setProgress(0, 0, true)
         } else {
-            builder.setStyle(Notification.BigTextStyle().bigText(expandedBody))
+            builder.setStyle(Notification.BigTextStyle().bigText(displayText))
         }
 
         val focusActions = ArrayList<Pair<XiaomiFocus.ActionRef, Notification.Action>>(2)
@@ -798,11 +804,11 @@ object LiveActivity {
     }
 
     /** The lock screen's version when it hides sensitive content: no title, no line. */
-    private fun publicVersion(ctx: Context, c: LiveContent, color: Int): Notification {
+    private fun publicVersion(ctx: Context, c: LiveContent, color: Int, shortStatus: String): Notification {
         val builder = Notification.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_dsh)
             .setColor(color)
-            .setContentTitle(PhoneNotificationMarker.label(AppStrings.APP_NAME))
+            .setContentTitle(PhoneNotificationMarker.label(shortStatus))
             .setContentText(c.publicText)
             .setOngoing(true)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) c.chipWords?.let(builder::setShortCriticalText)
