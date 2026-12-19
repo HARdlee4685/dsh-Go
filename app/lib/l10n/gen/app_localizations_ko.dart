@@ -28215,7 +28215,8 @@ class L10nKo extends L10n {
   String get speechCallEnabled => '음성 통화 표시';
 
   @override
-  String get speechCallEnabledHint => '끄면 메인 상단 바와 \'+\' 메뉴에 음성 통화 항목이 표시되지 않습니다';
+  String get speechCallEnabledHint =>
+      '끄면 메인 상단 바와 \'+\' 메뉴에 음성 통화 항목이 표시되지 않습니다';
 
   @override
   String get speechCallFooter => '통화 중 한 문장을 말하고 잠시 멈추면 전송되며, 답변은 생성되는 대로 읽어줘요.';

@@ -18071,7 +18071,8 @@ class L10nRu extends L10n {
   String get launchMotion => 'Воспроизводить анимацию запуска';
 
   @override
-  String get launchMotionHint => 'Если выключено, экран запуска показывает статичный значок без анимации';
+  String get launchMotionHint =>
+      'Если выключено, экран запуска показывает статичный значок без анимации';
 
   @override
   String get launchFooter =>
@@ -30752,7 +30753,8 @@ class L10nRu extends L10n {
   String get speechCallEnabled => 'Показывать голосовой звонок';
 
   @override
-  String get speechCallEnabledHint => 'Если выключено, голосовой звонок скрыт в верхней панели и меню «+»';
+  String get speechCallEnabledHint =>
+      'Если выключено, голосовой звонок скрыт в верхней панели и меню «+»';
 
   @override
   String get speechCallFooter =>
