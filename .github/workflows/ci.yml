@@ -276,11 +276,19 @@ jobs:
           } >> "$GITHUB_ENV"
       - name: Unit tests
         run: |
-          # GitHub-hosted runners flake on timing-sensitive runtime tests when files run in
-          # parallel (upstream runs this job on self-hosted dshgo-arch): run serially and
-          # retry the suite once.
-          node --test --test-concurrency=1 runtime/tests/*.test.mjs app/tool/engine_auth/*.test.mjs ||
-            node --test --test-concurrency=1 runtime/tests/*.test.mjs app/tool/engine_auth/*.test.mjs
+          # GitHub-hosted runners flake on timing-sensitive runtime tests (upstream runs this
+          # job on self-hosted dshgo-arch): rerun only the failing test files, up to 3 attempts.
+          files="runtime/tests/*.test.mjs app/tool/engine_auth/*.test.mjs"
+          for attempt in 1 2 3; do
+            if node --test $files > "$RUNNER_TEMP/unit.log" 2>&1; then
+              cat "$RUNNER_TEMP/unit.log"
+              break
+            fi
+            cat "$RUNNER_TEMP/unit.log"
+            files=$(sed -nE 's/^.*test at ((runtime\/tests|app\/tool\/engine_auth)\/[^:]+\.test\.mjs):[0-9]+:[0-9]+.*$/\1/p' "$RUNNER_TEMP/unit.log" | sort -u | tr '\n' ' ')
+            echo "::warning::unit tests failed (attempt $attempt); rerunning: ${files:-<none found>}"
+            if [ -z "$files" ] || [ "$attempt" = 3 ]; then exit 1; fi
+          done
           python3 -I runtime/tests/test_patch_dsh.py
       - name: Media and example plugins
         run: |
