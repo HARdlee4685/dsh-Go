@@ -8825,7 +8825,7 @@ abstract class L10n {
   /// No description provided for @botsPetWhaleGirl.
   ///
   /// In zh, this message translates to:
-  /// **'鲸娘'**
+  /// **'小鲸鱼'**
   String get botsPetWhaleGirl;
 
   /// No description provided for @botsPetPinkFish.

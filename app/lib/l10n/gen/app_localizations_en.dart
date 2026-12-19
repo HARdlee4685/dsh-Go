@@ -14557,8 +14557,7 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get stargazerBadgeHint =>
-      'Clue: Star 小鲸鱼 on GitHub and verify on the About page to forge this gilded medal';
+  String get stargazerBadgeHint => 'Clue: Star 小鲸鱼 on GitHub and verify on the About page to forge this gilded medal';
 
   @override
   String get stargazerInviteEyebrow => 'STARGAZER · KEEPSAKE MEDAL';
