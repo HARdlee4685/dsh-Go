@@ -17526,8 +17526,7 @@ class L10nEs extends L10n {
   String get launchMotion => 'Reproducir animación de inicio';
 
   @override
-  String get launchMotionHint =>
-      'Si está desactivado, la pantalla de inicio muestra el icono estático sin animación';
+  String get launchMotionHint => 'Si está desactivado, la pantalla de inicio muestra el icono estático sin animación';
 
   @override
   String get launchFooter =>
