@@ -15,6 +15,8 @@
   "launchSoundHint": "動画に含まれる音声を再生します。マナーモード・サイレント時は鳴りません",
   "launchReplace": "画像または動画を変更",
   "launchPreview": "プレビュー",
+  "launchMotion": "起動アニメーションを再生",
+  "launchMotionHint": "オフにすると、起動画面はアニメーションなしの静止アイコンのみ表示します",
   "launchFooter": "画像・アニメーションは8 MB以内、動画は30 MB以内。コールドスタート時に1回再生され、タップでスキップできます。",
   "launchChanged": "起動画面を変更しました",
   "launchChangedSize": "起動画面を変更しました · {size}",

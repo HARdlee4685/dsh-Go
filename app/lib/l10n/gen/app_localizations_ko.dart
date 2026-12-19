@@ -16591,6 +16591,12 @@ class L10nKo extends L10n {
   String get launchPreview => '미리보기';
 
   @override
+  String get launchMotion => '시작 애니메이션 재생';
+
+  @override
+  String get launchMotionHint => '끄면 시작 화면에 애니메이션 없이 정적 아이콘만 표시됩니다';
+
+  @override
   String get launchFooter => '이미지/움직이는 이미지는 8 MB 이하, 동영상은 30 MB 이하. 콜드 스타트 시 끝까지 한 번 재생되며 탭하면 건너뛸 수 있어요';
 
   @override
@@ -28204,6 +28210,12 @@ class L10nKo extends L10n {
 
   @override
   String get speechCallSection => '음성 통화';
+
+  @override
+  String get speechCallEnabled => '음성 통화 표시';
+
+  @override
+  String get speechCallEnabledHint => '끄면 메인 상단 바와 \'+\' 메뉴에 음성 통화 항목이 표시되지 않습니다';
 
   @override
   String get speechCallFooter => '통화 중 한 문장을 말하고 잠시 멈추면 전송되며, 답변은 생성되는 대로 읽어줘요.';

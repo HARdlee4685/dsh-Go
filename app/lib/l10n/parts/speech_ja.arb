@@ -32,6 +32,8 @@
   "speechCloudNotSetUp": "クラウド音声認識サービスが未設定です",
   "speechCallTile": "音声通話",
   "speechCallSection": "音声通話",
+  "speechCallEnabled": "音声通話を表示",
+  "speechCallEnabledHint": "オフにすると、メインバーの上部と「+」メニューに音声通話の入口が表示されません",
   "speechCallFooter": "通話中は話し終えて少し間を置くと送信され、回答は生成しながら読み上げられます。",
   "speechCallBargeIn": "話しかけて割り込む",
   "speechCallBargeInHint": "AIが話している途中で声を出すと音量が下がります。「うん」「はい」などの相づちなら続き、別の言葉なら止まって聞き取ります",

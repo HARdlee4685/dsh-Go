@@ -32,6 +32,8 @@
   "speechCloudNotSetUp": "No hay ningún servicio de reconocimiento en la nube configurado",
   "speechCallTile": "Llamada de voz",
   "speechCallSection": "Llamadas de voz",
+  "speechCallEnabled": "Mostrar llamada de voz",
+  "speechCallEnabledHint": "Si está desactivado, la llamada de voz se oculta en la barra principal y en el menú +",
   "speechCallFooter": "Durante una llamada, haz una pausa al terminar de hablar para enviar; la respuesta se lee mientras se genera.",
   "speechCallBargeIn": "Interrumpir al hablar",
   "speechCallBargeInHint": "Si hablas mientras la IA responde, bajará el volumen; un \"sí\" o \"ajá\" la deja seguir, cualquier otra cosa la detiene para escucharte",

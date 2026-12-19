@@ -18068,6 +18068,12 @@ class L10nRu extends L10n {
   String get launchPreview => 'Предпросмотр';
 
   @override
+  String get launchMotion => 'Воспроизводить анимацию запуска';
+
+  @override
+  String get launchMotionHint => 'Если выключено, экран запуска показывает статичный значок без анимации';
+
+  @override
   String get launchFooter =>
       'Изображения и GIF до 8 МБ, видео до 30 МБ. Проигрывается один раз при холодном запуске; нажмите, чтобы пропустить.';
 
@@ -30741,6 +30747,12 @@ class L10nRu extends L10n {
 
   @override
   String get speechCallSection => 'Голосовые звонки';
+
+  @override
+  String get speechCallEnabled => 'Показывать голосовой звонок';
+
+  @override
+  String get speechCallEnabledHint => 'Если выключено, голосовой звонок скрыт в верхней панели и меню «+»';
 
   @override
   String get speechCallFooter =>

@@ -15,6 +15,8 @@
   "launchSoundHint": "El sonido propio del video; no suena si el teléfono está en silencio o vibración",
   "launchReplace": "Cambiar imagen o video",
   "launchPreview": "Vista previa",
+  "launchMotion": "Reproducir animación de inicio",
+  "launchMotionHint": "Si está desactivado, la pantalla de inicio muestra el icono estático sin animación",
   "launchFooter": "Imágenes y animaciones hasta 8 MB, videos hasta 30 MB. Se reproduce una vez al abrir desde cero; toca para omitir.",
   "launchChanged": "Pantalla de inicio actualizada",
   "launchChangedSize": "Pantalla de inicio actualizada · {size}",

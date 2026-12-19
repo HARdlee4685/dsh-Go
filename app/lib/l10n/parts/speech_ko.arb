@@ -32,6 +32,8 @@
   "speechCloudNotSetUp": "클라우드 음성 인식 서비스가 아직 설정되지 않았어요",
   "speechCallTile": "음성 통화",
   "speechCallSection": "음성 통화",
+  "speechCallEnabled": "음성 통화 표시",
+  "speechCallEnabledHint": "끄면 메인 상단 바와 '+' 메뉴에 음성 통화 항목이 표시되지 않습니다",
   "speechCallFooter": "통화 중 한 문장을 말하고 잠시 멈추면 전송되며, 답변은 생성되는 대로 읽어줘요.",
   "speechCallBargeIn": "말 끼어들기",
   "speechCallBargeInHint": "AI가 말할 때 말을 걸면 먼저 목소리를 낮춰요. '응', '맞아'처럼 맞장구치면 계속 말하고, 다른 말을 하면 멈추고 들어요",

@@ -17523,6 +17523,12 @@ class L10nEs extends L10n {
   String get launchPreview => 'Vista previa';
 
   @override
+  String get launchMotion => 'Reproducir animación de inicio';
+
+  @override
+  String get launchMotionHint => 'Si está desactivado, la pantalla de inicio muestra el icono estático sin animación';
+
+  @override
   String get launchFooter =>
       'Imágenes y animaciones hasta 8 MB, videos hasta 30 MB. Se reproduce una vez al abrir desde cero; toca para omitir.';
 
@@ -29846,6 +29852,12 @@ class L10nEs extends L10n {
 
   @override
   String get speechCallSection => 'Llamadas de voz';
+
+  @override
+  String get speechCallEnabled => 'Mostrar llamada de voz';
+
+  @override
+  String get speechCallEnabledHint => 'Si está desactivado, la llamada de voz se oculta en la barra principal y en el menú +';
 
   @override
   String get speechCallFooter =>

@@ -15,6 +15,8 @@
   "launchSoundHint": "동영상 자체 소리를 재생하며 무음/진동 모드에서는 울리지 않아요",
   "launchReplace": "이미지 또는 동영상 변경",
   "launchPreview": "미리보기",
+  "launchMotion": "시작 애니메이션 재생",
+  "launchMotionHint": "끄면 시작 화면에 애니메이션 없이 정적 아이콘만 표시됩니다",
   "launchFooter": "이미지/움직이는 이미지는 8 MB 이하, 동영상은 30 MB 이하. 콜드 스타트 시 끝까지 한 번 재생되며 탭하면 건너뛸 수 있어요",
   "launchChanged": "시작 화면을 변경했어요",
   "launchChangedSize": "시작 화면을 변경했어요 · {size}",

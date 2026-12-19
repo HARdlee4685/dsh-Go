@@ -16561,6 +16561,12 @@ class L10nJa extends L10n {
   String get launchPreview => 'プレビュー';
 
   @override
+  String get launchMotion => '起動アニメーションを再生';
+
+  @override
+  String get launchMotionHint => 'オフにすると、起動画面はアニメーションなしの静止アイコンのみ表示します';
+
+  @override
   String get launchFooter => '画像・アニメーションは8 MB以内、動画は30 MB以内。コールドスタート時に1回再生され、タップでスキップできます。';
 
   @override
@@ -28155,6 +28161,12 @@ class L10nJa extends L10n {
 
   @override
   String get speechCallSection => '音声通話';
+
+  @override
+  String get speechCallEnabled => '音声通話を表示';
+
+  @override
+  String get speechCallEnabledHint => 'オフにすると、メインバーの上部と「+」メニューに音声通話の入口が表示されません';
 
   @override
   String get speechCallFooter => '通話中は話し終えて少し間を置くと送信され、回答は生成しながら読み上げられます。';
