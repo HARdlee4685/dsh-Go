@@ -64,6 +64,10 @@ class _StripPainter extends CustomPainter {
   bool shouldRepaint(_StripPainter oldDelegate) => false;
 }
 
+// The card's own brand mark is an asset image too; the gated photo is the 400×300 one.
+Finder _photo(WidgetTester tester) =>
+    find.byWidgetPredicate((w) => w is RawImage && w.image?.width == 400 && w.image?.height == 300);
+
 void main() {
   for (final (height, ratio, blur) in [(4200.5, 2.0, false), (1500.0, 3.0, false), (1500.0, 3.0, true)]) {
     testWidgets('${ratio}x blur=$blur: a narrow preview exports all strips and the offscreen last row', (tester) async {
@@ -205,13 +209,13 @@ void main() {
     final capture = captureShareCard(key).then((value) => png = value);
     await _drainUntil(tester, () => false);
     expect(png, isNull, reason: 'the picture has not come yet');
-    expect(find.byType(RawImage), findsNothing);
+    expect(_photo(tester), findsNothing);
 
     gate.complete();
     await _drainUntil(tester, () => png != null);
     await capture;
     expect(png, isNotNull);
-    expect(find.byType(RawImage), findsOneWidget, reason: 'drawn before the capture');
+    expect(_photo(tester), findsOneWidget, reason: 'drawn before the capture');
   });
 
   testWidgets('a picture that never comes does not hold the export', (tester) async {

@@ -58,15 +58,15 @@ class LauncherManifestTest {
 
     @Test fun thePhoneShowsTheAppAsDshGo() {
         val app = manifest().children("application").single()
-        // The name comes from build.gradle.kts: DSH Go, DSH Go 测试 (--side), or DSH Run (--run).
+        // The name comes from build.gradle.kts: 小鲸鱼, DSH Go 测试 (--side), or DSH Run (--run).
         assertEquals("\${appLabel}", app.getAttribute("android:label"))
         val gradle = File("build.gradle.kts").readText()
         assertTrue(gradle.contains("manifestPlaceholders[\"appLabel\"] = when {"))
         assertTrue(gradle.contains("runBuild -> \"DSH Run\""))
         assertTrue(gradle.contains("sideBuild -> \"DSH Go 测试\""))
-        assertTrue(gradle.contains("else -> \"DSH Go\""))
+        assertTrue(gradle.contains("else -> \"小鲸鱼\""))
         // Notification titles say the same name.
-        assertEquals("DSH Go", AppStrings.APP_NAME)
+        assertEquals("小鲸鱼", AppStrings.APP_NAME)
         // Launcher entries, Recents and the share sheet all take the application's label.
         for (element in app.children("activity") + app.children("activity-alias")) {
             assertEquals(element.getAttribute("android:name"), "", element.getAttribute("android:label"))
@@ -84,8 +84,11 @@ class LauncherManifestTest {
                     .findAll(adaptive).associate { it.groupValues[1] to (it.groupValues[2] to it.groupValues[3]) }
                 assertEquals(name, setOf("background", "foreground", "monochrome"), layers.keys)
                 for ((type, res) in layers.values) {
-                    if (type == "drawable") assertTrue(res, File(main, "res/drawable/$res.xml").exists())
-                    else for (d in DENSITIES) assertTrue("$d/$res", File(main, "res/mipmap-$d/$res.png").exists())
+                    if (type == "drawable") {
+                        val xml = File(main, "res/drawable/$res.xml").exists()
+                        val png = DENSITIES.any { File(main, "res/drawable-$it/$res.png").exists() }
+                        assertTrue(res, xml || png)
+                    } else for (d in DENSITIES) assertTrue("$d/$res", File(main, "res/mipmap-$d/$res.png").exists())
                 }
                 for (d in DENSITIES) assertTrue("$d/$name", File(main, "res/mipmap-$d/$name.png").exists())
             }

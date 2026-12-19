@@ -13,7 +13,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
 
-List<RawImage> _pictures(WidgetTester tester) => tester.widgetList<RawImage>(find.byType(RawImage)).toList();
+// The card's own brand mark is an asset image too; the share pictures live inside
+// the galleries.
+List<RawImage> _pictures(WidgetTester tester) => tester
+    .widgetList<RawImage>(find.descendant(of: find.byType(ShareGallery), matching: find.byType(RawImage)))
+    .toList();
 
 // Hold a replacement decode until the pending-state assertion has observed it.
 class _GatedImage extends ImageProvider<_GatedImage> {
