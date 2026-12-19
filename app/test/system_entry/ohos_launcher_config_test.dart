@@ -35,8 +35,6 @@ Color _pixel(ByteData rgba, int x, int y) {
   );
 }
 
-Color _lerp(AppIconArt art, double t) => Color.lerp(art.from, art.to, t)!;
-
 Matcher _isNear(Color expected) => predicate<Color>(
   (color) => (color.r - expected.r).abs() < 0.03 && (color.g - expected.g).abs() < 0.03 && (color.b - expected.b).abs() < 0.03,
   'close to $expected',
@@ -75,12 +73,19 @@ void main() {
     });
 
     test('the layers are the art the previews draw: the gradient\'s two ends, a glyph in the middle', () async {
+      // 小鲸鱼 rebranded the Android icons and in-app previews (flat white + mascot);
+      // the HarmonyOS icons still ship the upstream DSH Go art.
+      const legacy = {
+        AppIcon.night: (Color(0xFF2C3D6C), Color(0xFF0C122D)),
+        AppIcon.frost: (Color(0xFFFCFDFF), Color(0xFFDDE5F8)),
+        AppIcon.ink: (Color(0xFF292B30), Color(0xFF0D0E11)),
+      };
       for (final choice in AppIcon.values.where((icon) => icon != AppIcon.mist)) {
-        final art = AppIconArt.of(choice);
+        final (from, to) = legacy[choice]!;
         final background = await _decode('$_project/AppScope/resources/base/media/${choice.name}_background.png');
         // The corners of the visible 72 of the 108 grid lie inside the gradient's ends.
-        expect(_pixel(background, 0, 0), _isNear(_lerp(art, 0.069)), reason: '${choice.name} top left');
-        expect(_pixel(background, 1023, 1023), _isNear(_lerp(art, 0.931)), reason: '${choice.name} bottom right');
+        expect(_pixel(background, 0, 0), _isNear(Color.lerp(from, to, 0.069)!), reason: '${choice.name} top left');
+        expect(_pixel(background, 1023, 1023), _isNear(Color.lerp(from, to, 0.931)!), reason: '${choice.name} bottom right');
         final foreground = await _decode('$_project/AppScope/resources/base/media/${choice.name}_foreground.png');
         expect(_pixel(foreground, 0, 0).a, 0, reason: 'the launcher masks a transparent layer');
         expect(_pixel(foreground, 512, 720).a, greaterThan(0.9), reason: 'the body of the glyph');

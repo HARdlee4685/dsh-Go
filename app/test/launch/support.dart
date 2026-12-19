@@ -65,6 +65,11 @@ Future<ui.Image> shippedIcon(int px, {String variant = 'mist'}) async {
     for (final m in RegExp(r'android:color="#([0-9A-Fa-f]{8})"').allMatches(xml))
       Color(int.parse(m.group(1)!, radix: 16)),
   ];
+  // The 小鲸鱼 icons ship a flat white background (fillColor), not a gradient.
+  final solid = [
+    for (final m in RegExp(r'android:fillColor="#([0-9A-Fa-f]{8})"').allMatches(xml))
+      Color(int.parse(m.group(1)!, radix: 16)),
+  ];
   final bytes = File('android/app/src/main/res/mipmap-xxxhdpi/ic_launcher${suffix}_foreground.png').readAsBytesSync();
   final codec = await ui.instantiateImageCodec(bytes);
   final foreground = (await codec.getNextFrame()).image;
@@ -79,7 +84,9 @@ Future<ui.Image> shippedIcon(int px, {String variant = 'mist'}) async {
     ..translate(-18, -18)
     ..drawRect(
       const Rect.fromLTWH(0, 0, 108, 108),
-      Paint()..shader = ui.Gradient.linear(const Offset(7.57, -5.87), const Offset(100.43, 113.87), colours),
+      colours.length >= 2
+          ? (Paint()..shader = ui.Gradient.linear(const Offset(7.57, -5.87), const Offset(100.43, 113.87), colours))
+          : (Paint()..color = solid.single),
     )
     ..drawImageRect(
       foreground,

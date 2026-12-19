@@ -280,19 +280,16 @@ void main() {
   group('the previews match the shipped icons', () {
     const res = 'android/app/src/main/res';
 
-    test('background gradients', () {
+    test('backgrounds match the shipped icons', () {
       for (final icon in AppIcon.values) {
         final file = icon == AppIcon.mist ? 'ic_launcher_background' : 'ic_launcher_${icon.name}_background';
         final xml = File('$res/drawable/$file.xml').readAsStringSync();
-        double attr(String a) => double.parse(RegExp('android:$a="([-0-9.]+)"').firstMatch(xml)!.group(1)!);
-        final colors = [
-          for (final m in RegExp('android:color="#([0-9A-Fa-f]{8})"').allMatches(xml))
-            Color(int.parse(m.group(1)!, radix: 16)),
-        ];
         final art = AppIconArt.of(icon);
-        expect(colors, [art.from, art.to], reason: file);
-        expect(Offset(attr('startX'), attr('startY')), AppIconArt.start, reason: file);
-        expect(Offset(attr('endX'), attr('endY')), AppIconArt.end, reason: file);
+        // 小鲸鱼 ships flat white icon backgrounds (fillColor) instead of gradients.
+        final fill = RegExp('android:fillColor="#([0-9A-Fa-f]{8})"').firstMatch(xml)?.group(1);
+        expect(fill, isNotNull, reason: file);
+        expect(Color(int.parse(fill!, radix: 16)), art.from, reason: file);
+        expect(art.to, art.from, reason: file);
       }
     });
 

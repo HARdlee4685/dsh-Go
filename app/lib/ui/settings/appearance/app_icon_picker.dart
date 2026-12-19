@@ -219,7 +219,7 @@ class AppIconArt {
     AppIcon.mist => const AppIconArt._(Color(0xFFFFFFFF), Color(0xFFFFFFFF), AppIconGlyph.glassDark),
     AppIcon.night => const AppIconArt._(Color(0xFFFFFFFF), Color(0xFFFFFFFF), AppIconGlyph.glassDark),
     AppIcon.frost => const AppIconArt._(Color(0xFFFFFFFF), Color(0xFFFFFFFF), AppIconGlyph.glassLight),
-    AppIcon.ink => const AppIconArt._(Color(0xFFFFFFFF), Color(0xFFFFFFFF), AppIconGlyph.mono, Color(0xFFF5F7FB)),
+    AppIcon.ink => const AppIconArt._(Color(0xFFFFFFFF), Color(0xFFFFFFFF), AppIconGlyph.mono, Color(0xFFFEFDFE)),
   };
 }
 
