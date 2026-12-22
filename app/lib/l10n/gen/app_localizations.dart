@@ -4300,13 +4300,13 @@ abstract class L10n {
   /// No description provided for @agentScanOffPathHint.
   ///
   /// In zh, this message translates to:
-  /// **'这个 CLI 在本机常见工具目录中找到，但不在当前终端的 PATH 中。DSH Go 可以直接调用它。'**
+  /// **'这个 CLI 在本机常见工具目录中找到，但不在当前终端的 PATH 中。小鲸鱼 可以直接调用它。'**
   String get agentScanOffPathHint;
 
   /// No description provided for @agentScanNeedsComponentHint.
   ///
   /// In zh, this message translates to:
-  /// **'已检测到本机 {name} CLI，补装运行组件后即可在 DSH Go 中使用。'**
+  /// **'已检测到本机 {name} CLI，补装运行组件后即可在 小鲸鱼 中使用。'**
   String agentScanNeedsComponentHint(String name);
 
   /// No description provided for @agentScanInstallComponent.
@@ -20360,7 +20360,7 @@ abstract class L10n {
   /// No description provided for @computerSectionFooter.
   ///
   /// In zh, this message translates to:
-  /// **'装有 DSH Go 桌面版的电脑，扫它的配对二维码即可，不需要账号和 SSH。'**
+  /// **'装有 小鲸鱼 桌面版的电脑，扫它的配对二维码即可，不需要账号和 SSH。'**
   String get computerSectionFooter;
 
   /// No description provided for @computerPairEntry.
@@ -20372,7 +20372,7 @@ abstract class L10n {
   /// No description provided for @computerPairSubtitle.
   ///
   /// In zh, this message translates to:
-  /// **'扫描电脑上 DSH Go 显示的二维码，或粘贴它的配对链接'**
+  /// **'扫描电脑上 小鲸鱼 显示的二维码，或粘贴它的配对链接'**
   String get computerPairSubtitle;
 
   /// No description provided for @computerPairAddress.
@@ -20750,7 +20750,7 @@ abstract class L10n {
   /// No description provided for @desktopPairHint.
   ///
   /// In zh, this message translates to:
-  /// **'用手机版 DSH Go 扫一扫'**
+  /// **'用手机版 小鲸鱼 扫一扫'**
   String get desktopPairHint;
 
   /// No description provided for @desktopPairExpires.
@@ -20924,7 +20924,7 @@ abstract class L10n {
   /// No description provided for @desktopWelcome.
   ///
   /// In zh, this message translates to:
-  /// **'欢迎使用 DSH Go'**
+  /// **'欢迎使用 小鲸鱼'**
   String get desktopWelcome;
 
   /// No description provided for @desktopWelcomeText.
@@ -21122,7 +21122,7 @@ abstract class L10n {
   /// No description provided for @desktopFirewallMissingBody.
   ///
   /// In zh, this message translates to:
-  /// **'要让同一个 Wi-Fi 里的手机找到这台电脑，Windows 需要允许 DSH Go 主机接入专用网络，要你确认一次。'**
+  /// **'要让同一个 Wi-Fi 里的手机找到这台电脑，Windows 需要允许 小鲸鱼 主机接入专用网络，要你确认一次。'**
   String get desktopFirewallMissingBody;
 
   /// No description provided for @desktopFirewallMissingAction.
@@ -21326,7 +21326,7 @@ abstract class L10n {
   /// No description provided for @desktopPhoneStep1.
   ///
   /// In zh, this message translates to:
-  /// **'打开手机端 DSH Go，进入「设备」页'**
+  /// **'打开手机端 小鲸鱼，进入「设备」页'**
   String get desktopPhoneStep1;
 
   /// No description provided for @desktopPhoneStep2.
@@ -21596,7 +21596,7 @@ abstract class L10n {
   /// No description provided for @desktopRemotePairQrHint.
   ///
   /// In zh, this message translates to:
-  /// **'用手机版 DSH Go 扫一扫，输入手机上显示的 8 位验证码完成绑定'**
+  /// **'用手机版 小鲸鱼 扫一扫，输入手机上显示的 8 位验证码完成绑定'**
   String get desktopRemotePairQrHint;
 
   /// No description provided for @desktopRemotePairClaimedBy.
@@ -21758,7 +21758,7 @@ abstract class L10n {
   /// No description provided for @desktopWindowTrayTip.
   ///
   /// In zh, this message translates to:
-  /// **'DSH Go'**
+  /// **'小鲸鱼'**
   String get desktopWindowTrayTip;
 
   /// No description provided for @desktopWindowTrayCheckUpdate.
@@ -48698,7 +48698,7 @@ abstract class L10n {
   /// No description provided for @rootAuthorizeRiskTitle.
   ///
   /// In zh, this message translates to:
-  /// **'把 Root 权限交给 DSH Go？'**
+  /// **'把 Root 权限交给 小鲸鱼？'**
   String get rootAuthorizeRiskTitle;
 
   /// No description provided for @rootAuthorizeRiskBody.

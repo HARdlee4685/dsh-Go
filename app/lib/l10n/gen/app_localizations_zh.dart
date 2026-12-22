@@ -2299,11 +2299,11 @@ class L10nZh extends L10n {
   String get agentScanOffPathTag => '不在 PATH 中';
 
   @override
-  String get agentScanOffPathHint => '这个 CLI 在本机常见工具目录中找到，但不在当前终端的 PATH 中。DSH Go 可以直接调用它。';
+  String get agentScanOffPathHint => '这个 CLI 在本机常见工具目录中找到，但不在当前终端的 PATH 中。小鲸鱼 可以直接调用它。';
 
   @override
   String agentScanNeedsComponentHint(String name) {
-    return '已检测到本机 $name CLI，补装运行组件后即可在 DSH Go 中使用。';
+    return '已检测到本机 $name CLI，补装运行组件后即可在 小鲸鱼 中使用。';
   }
 
   @override
@@ -11062,13 +11062,13 @@ class L10nZh extends L10n {
   String get computerSectionTitle => '电脑';
 
   @override
-  String get computerSectionFooter => '装有 DSH Go 桌面版的电脑，扫它的配对二维码即可，不需要账号和 SSH。';
+  String get computerSectionFooter => '装有 小鲸鱼 桌面版的电脑，扫它的配对二维码即可，不需要账号和 SSH。';
 
   @override
   String get computerPairEntry => '扫一扫连接电脑';
 
   @override
-  String get computerPairSubtitle => '扫描电脑上 DSH Go 显示的二维码，或粘贴它的配对链接';
+  String get computerPairSubtitle => '扫描电脑上 小鲸鱼 显示的二维码，或粘贴它的配对链接';
 
   @override
   String get computerPairAddress => '地址';
@@ -11268,7 +11268,7 @@ class L10nZh extends L10n {
   String get desktopPairTitle => '连接手机';
 
   @override
-  String get desktopPairHint => '用手机版 DSH Go 扫一扫';
+  String get desktopPairHint => '用手机版 小鲸鱼 扫一扫';
 
   @override
   String desktopPairExpires(String time) {
@@ -11361,7 +11361,7 @@ class L10nZh extends L10n {
   String get desktopNeedsPart => '还差一个运行组件';
 
   @override
-  String get desktopWelcome => '欢迎使用 DSH Go';
+  String get desktopWelcome => '欢迎使用 小鲸鱼';
 
   @override
   String get desktopWelcomeText => '先看看这台电脑上有什么，再连上手机';
@@ -11464,7 +11464,7 @@ class L10nZh extends L10n {
   String get desktopFirewallMissingTitle => '允许局域网访问';
 
   @override
-  String get desktopFirewallMissingBody => '要让同一个 Wi-Fi 里的手机找到这台电脑，Windows 需要允许 DSH Go 主机接入专用网络，要你确认一次。';
+  String get desktopFirewallMissingBody => '要让同一个 Wi-Fi 里的手机找到这台电脑，Windows 需要允许 小鲸鱼 主机接入专用网络，要你确认一次。';
 
   @override
   String get desktopFirewallMissingAction => '允许通过防火墙';
@@ -11574,7 +11574,7 @@ class L10nZh extends L10n {
   String get desktopPhoneStepsTitle => '三步完成配对';
 
   @override
-  String get desktopPhoneStep1 => '打开手机端 DSH Go，进入「设备」页';
+  String get desktopPhoneStep1 => '打开手机端 小鲸鱼，进入「设备」页';
 
   @override
   String get desktopPhoneStep2 => '点右上角扫码，对准左侧二维码';
@@ -11713,7 +11713,7 @@ class L10nZh extends L10n {
   String get desktopRemotePairStart => '手机扫码配对';
 
   @override
-  String get desktopRemotePairQrHint => '用手机版 DSH Go 扫一扫，输入手机上显示的 8 位验证码完成绑定';
+  String get desktopRemotePairQrHint => '用手机版 小鲸鱼 扫一扫，输入手机上显示的 8 位验证码完成绑定';
 
   @override
   String desktopRemotePairClaimedBy(String name) {
@@ -11796,7 +11796,7 @@ class L10nZh extends L10n {
   String get desktopWindowTraySoftwareRender => '使用软件渲染重启';
 
   @override
-  String get desktopWindowTrayTip => 'DSH Go';
+  String get desktopWindowTrayTip => '小鲸鱼';
 
   @override
   String get desktopWindowTrayCheckUpdate => '检查更新';
@@ -26637,7 +26637,7 @@ class L10nZh extends L10n {
   }
 
   @override
-  String get rootAuthorizeRiskTitle => '把 Root 权限交给 DSH Go？';
+  String get rootAuthorizeRiskTitle => '把 Root 权限交给 小鲸鱼？';
 
   @override
   String get rootAuthorizeRiskBody => 'Root 管理器会接着请求授权。授权后，已启用的 Root 插件能以 UID 0 读写系统文件、执行命令，每次仍按你设的方式确认。';

@@ -2382,11 +2382,11 @@ class L10nEn extends L10n {
 
   @override
   String get agentScanOffPathHint =>
-      'Found in a standard tool folder outside your terminal PATH. DSH Go can still run it directly.';
+      'Found in a standard tool folder outside your terminal PATH. 小鲸鱼 can still run it directly.';
 
   @override
   String agentScanNeedsComponentHint(String name) {
-    return '$name CLI is installed; install the runtime component to use it in DSH Go.';
+    return '$name CLI is installed; install the runtime component to use it in 小鲸鱼.';
   }
 
   @override
@@ -11593,13 +11593,13 @@ class L10nEn extends L10n {
 
   @override
   String get computerSectionFooter =>
-      'Computers with DSH Go for desktop: scan the pairing code it shows. No account or SSH needed.';
+      'Computers with 小鲸鱼 for desktop: scan the pairing code it shows. No account or SSH needed.';
 
   @override
   String get computerPairEntry => 'Scan QR to connect computer';
 
   @override
-  String get computerPairSubtitle => 'Scan the code DSH Go shows on the computer, or paste its pairing link';
+  String get computerPairSubtitle => 'Scan the code 小鲸鱼 shows on the computer, or paste its pairing link';
 
   @override
   String get computerPairAddress => 'Address';
@@ -11637,7 +11637,7 @@ class L10nEn extends L10n {
   String get computerRename => 'Name';
 
   @override
-  String get computerScanConnectSubtitle => 'Automatically detects DSH Go desktop & DSH Remote QR codes';
+  String get computerScanConnectSubtitle => 'Automatically detects 小鲸鱼 desktop & DSH Remote QR codes';
 
   @override
   String computerErrRelayAuth(String name) {
@@ -11812,7 +11812,7 @@ class L10nEn extends L10n {
   String get desktopPairTitle => 'Connect a phone';
 
   @override
-  String get desktopPairHint => 'Scan with DSH Go on your phone';
+  String get desktopPairHint => 'Scan with 小鲸鱼 on your phone';
 
   @override
   String desktopPairExpires(String time) {
@@ -11905,7 +11905,7 @@ class L10nEn extends L10n {
   String get desktopNeedsPart => 'Needs one component';
 
   @override
-  String get desktopWelcome => 'Welcome to DSH Go';
+  String get desktopWelcome => 'Welcome to 小鲸鱼';
 
   @override
   String get desktopWelcomeText => 'First what this computer has, then your phone';
@@ -12015,7 +12015,7 @@ class L10nEn extends L10n {
 
   @override
   String get desktopFirewallMissingBody =>
-      'For phones on the same Wi-Fi to find this computer, Windows needs to allow the DSH Go host on private networks (one-time confirmation).';
+      'For phones on the same Wi-Fi to find this computer, Windows needs to allow the 小鲸鱼 host on private networks (one-time confirmation).';
 
   @override
   String get desktopFirewallMissingAction => 'Allow in Firewall';
@@ -12136,7 +12136,7 @@ class L10nEn extends L10n {
   String get desktopPhoneStepsTitle => 'Pair in three steps';
 
   @override
-  String get desktopPhoneStep1 => 'Open DSH Go on your phone and go to Devices';
+  String get desktopPhoneStep1 => 'Open 小鲸鱼 on your phone and go to Devices';
 
   @override
   String get desktopPhoneStep2 => 'Tap Scan and point the camera at the QR code';
@@ -12282,7 +12282,7 @@ class L10nEn extends L10n {
   String get desktopRemotePairStart => 'Pair with phone QR';
 
   @override
-  String get desktopRemotePairQrHint => 'Scan with DSH Go on your phone, then enter the 8-digit code shown there';
+  String get desktopRemotePairQrHint => 'Scan with 小鲸鱼 on your phone, then enter the 8-digit code shown there';
 
   @override
   String desktopRemotePairClaimedBy(String name) {
@@ -12366,7 +12366,7 @@ class L10nEn extends L10n {
   String get desktopWindowTraySoftwareRender => 'Restart with software rendering';
 
   @override
-  String get desktopWindowTrayTip => 'DSH Go';
+  String get desktopWindowTrayTip => '小鲸鱼';
 
   @override
   String get desktopWindowTrayCheckUpdate => 'Check for updates';
@@ -27896,7 +27896,7 @@ class L10nEn extends L10n {
   }
 
   @override
-  String get rootAuthorizeRiskTitle => 'Give DSH Go Root access?';
+  String get rootAuthorizeRiskTitle => 'Give 小鲸鱼 Root access?';
 
   @override
   String get rootAuthorizeRiskBody =>

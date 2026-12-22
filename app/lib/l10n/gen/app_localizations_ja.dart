@@ -19,10 +19,10 @@ class L10nJa extends L10n {
   String get a11yRestoreNeedsGrant => '権限が必要';
 
   @override
-  String get a11yRestoreNotice => '有効にすると、システム設定でユーザー補助をオフにしても自動で再びオンになります。スマホ操作を停止したい場合は DSH Go 内でオフにしてください。';
+  String get a11yRestoreNotice => '有効にすると、システム設定でユーザー補助をオフにしても自動で再びオンになります。スマホ操作を停止したい場合は 小鲸鱼 内でオフにしてください。';
 
   @override
-  String get a11yRestoreForceStop => '強制停止された場合は、DSH Go を開き直すと復元されます。';
+  String get a11yRestoreForceStop => '強制停止された場合は、小鲸鱼 を開き直すと復元されます。';
 
   @override
   String get a11yRestoreGrant => '許可して有効化';
@@ -58,7 +58,7 @@ class L10nJa extends L10n {
   String get a11yRestoreCopied => 'コマンドをコピーしました';
 
   @override
-  String get accessPickTitle => 'DSH Goに手伝ってほしい機能を選ぶ';
+  String get accessPickTitle => '小鲸鱼に手伝ってほしい機能を選ぶ';
 
   @override
   String get accessPickMessage => '選んでから順番にオンにします';
@@ -203,7 +203,7 @@ class L10nJa extends L10n {
   String get accessPopupTitle => 'バックグラウンドでのポップアップ表示を許可';
 
   @override
-  String get accessPopupWhy => 'スマホ操作の完了後にDSH Goへ戻れるようにします';
+  String get accessPopupWhy => 'スマホ操作の完了後に小鲸鱼へ戻れるようにします';
 
   @override
   String accessVivoPopupPath(String app) {
@@ -1842,7 +1842,7 @@ class L10nJa extends L10n {
   String get agentBackendDsh => 'DSH';
 
   @override
-  String get agentBackendDshSubtitle => 'DSH Go 内蔵';
+  String get agentBackendDshSubtitle => '小鲸鱼 内蔵';
 
   @override
   String get agentBackendDetecting => 'このホスト上のエージェントを検出中…';
@@ -2299,11 +2299,11 @@ class L10nJa extends L10n {
   String get agentScanOffPathTag => 'PATH 外';
 
   @override
-  String get agentScanOffPathHint => '通常のツールフォルダから見つかりましたが、端末の PATH には入っていません。DSH Go からは直接実行できます。';
+  String get agentScanOffPathHint => '通常のツールフォルダから見つかりましたが、端末の PATH には入っていません。小鲸鱼 からは直接実行できます。';
 
   @override
   String agentScanNeedsComponentHint(String name) {
-    return '$name CLI は検出されました。ランタイムコンポーネントを入れると DSH Go で使えます。';
+    return '$name CLI は検出されました。ランタイムコンポーネントを入れると 小鲸鱼 で使えます。';
   }
 
   @override
@@ -3264,7 +3264,7 @@ class L10nJa extends L10n {
   String get agentHostAutoUpdate => '自動更新';
 
   @override
-  String get agentHostAutoUpdateHint => 'DSH Go に合わせて、エージェントが待機中になったタイミングで更新します';
+  String get agentHostAutoUpdateHint => '小鲸鱼 に合わせて、エージェントが待機中になったタイミングで更新します';
 
   @override
   String get agentHostRemove => 'パソコンから削除';
@@ -3328,7 +3328,7 @@ class L10nJa extends L10n {
   String get agentInventoryUpdateHost => 'ホストの更新が必要です';
 
   @override
-  String get agentInventoryUpdateHostHint => 'ホスト上の DSH Go を更新すると表示されます';
+  String get agentInventoryUpdateHostHint => 'ホスト上の 小鲸鱼 を更新すると表示されます';
 
   @override
   String get agentInventoryFailed => '読み込めませんでした';
@@ -3544,7 +3544,7 @@ class L10nJa extends L10n {
   String get agentSettingsUpdate => '更新';
 
   @override
-  String get agentSettingsUpdateHint => 'このバージョンは古いため、DSH Go 対応バージョンに更新してください';
+  String get agentSettingsUpdateHint => 'このバージョンは古いため、小鲸鱼 対応バージョンに更新してください';
 
   @override
   String get agentSettingsUpdating => '更新中…';
@@ -3664,7 +3664,7 @@ class L10nJa extends L10n {
   String get agentApiKeysLoadFailed => '保存済みのキーを読み込めませんでした';
 
   @override
-  String get agentApiKeysUnsupported => 'このホストは APIキーにまだ対応していません。ホスト上の DSH Go を更新してからお試しください';
+  String get agentApiKeysUnsupported => 'このホストは APIキーにまだ対応していません。ホスト上の 小鲸鱼 を更新してからお試しください';
 
   @override
   String get agentsTitle => 'エージェント';
@@ -5176,7 +5176,7 @@ class L10nJa extends L10n {
   String get botsForumSubtitle => '質問・共有・仲間探し';
 
   @override
-  String get botsProjectHome => 'DSH Go プロジェクトホーム';
+  String get botsProjectHome => '小鲸鱼 プロジェクトホーム';
 
   @override
   String get botsOpenSource => 'オープンソースプロジェクト';
@@ -7982,7 +7982,7 @@ class L10nJa extends L10n {
   String get companionAssistantChoose => 'デフォルトのデジタルアシスタントを選択';
 
   @override
-  String get companionAssistantChooseHint => 'システム設定で「DSH Go コンパニオン」をデフォルトのアシスタントにすると、ジェスチャーやボタンでいつでも呼び出せます。';
+  String get companionAssistantChooseHint => 'システム設定で「小鲸鱼 コンパニオン」をデフォルトのアシスタントにすると、ジェスチャーやボタンでいつでも呼び出せます。';
 
   @override
   String get companionAssistantSelected => '彼女はすでにデフォルトのアシスタントです。ここをタップすると別のアシスタントに戻せます。';
@@ -8183,7 +8183,7 @@ class L10nJa extends L10n {
   String get companionGreetEasterEgg => 'さっき「アプリについて」のページで10回ノックする音が聞こえたよ……隠された乗船券を見つけたの？';
 
   @override
-  String get companionGreetStargazer => 'わぁ、DSH GoにつけてくれたStarが見えたよ！あなたが前を照らしてくれるから、深海も全然暗くないね。';
+  String get companionGreetStargazer => 'わぁ、小鲸鱼につけてくれたStarが見えたよ！あなたが前を照らしてくれるから、深海も全然暗くないね。';
 
   @override
   String companionGreetWorkshopLikes(int total) {
@@ -10369,7 +10369,7 @@ class L10nJa extends L10n {
   String get companionNoticesHint => '選んだアプリに通知が届くと、彼女がひと目確認して伝える価値があるときだけ話しかけます';
 
   @override
-  String get companionNoticesNeedsAccess => 'あと一歩：DSH Goに通知の読み取りを許可してください';
+  String get companionNoticesNeedsAccess => 'あと一歩：小鲸鱼に通知の読み取りを許可してください';
 
   @override
   String get companionNoticesAllow => '許可する';
@@ -11081,13 +11081,13 @@ class L10nJa extends L10n {
   String get computerSectionTitle => 'パソコン';
 
   @override
-  String get computerSectionFooter => 'デスクトップ版DSH Goが入ったパソコンは、表示されるペアリング用QRコードをスキャンするだけで接続できます。アカウントもSSHも不要です。';
+  String get computerSectionFooter => 'デスクトップ版小鲸鱼が入ったパソコンは、表示されるペアリング用QRコードをスキャンするだけで接続できます。アカウントもSSHも不要です。';
 
   @override
   String get computerPairEntry => 'QRコードでパソコンに接続';
 
   @override
-  String get computerPairSubtitle => 'パソコンのDSH Goに表示されるQRコードをスキャンするか、ペアリングリンクを貼り付けてください';
+  String get computerPairSubtitle => 'パソコンの小鲸鱼に表示されるQRコードをスキャンするか、ペアリングリンクを貼り付けてください';
 
   @override
   String get computerPairAddress => 'アドレス';
@@ -11288,7 +11288,7 @@ class L10nJa extends L10n {
   String get desktopPairTitle => 'スマホを接続';
 
   @override
-  String get desktopPairHint => 'スマホ版DSH GoでQRコードをスキャン';
+  String get desktopPairHint => 'スマホ版小鲸鱼でQRコードをスキャン';
 
   @override
   String desktopPairExpires(String time) {
@@ -11381,7 +11381,7 @@ class L10nJa extends L10n {
   String get desktopNeedsPart => 'コンポーネントが1つ不足しています';
 
   @override
-  String get desktopWelcome => 'DSH Goへようこそ';
+  String get desktopWelcome => '小鲸鱼へようこそ';
 
   @override
   String get desktopWelcomeText => 'まずこのPCの環境を確認し、次にスマホを接続します';
@@ -11485,7 +11485,7 @@ class L10nJa extends L10n {
 
   @override
   String get desktopFirewallMissingBody =>
-      '同じWi-Fi上のスマホからこのPCを見つけられるようにするため、WindowsでDSH Goホストのプライベートネットワーク通信を許可する必要があります（1回のみ確認）。';
+      '同じWi-Fi上のスマホからこのPCを見つけられるようにするため、Windowsで小鲸鱼ホストのプライベートネットワーク通信を許可する必要があります（1回のみ確認）。';
 
   @override
   String get desktopFirewallMissingAction => 'ファイアウォールで許可';
@@ -11596,7 +11596,7 @@ class L10nJa extends L10n {
   String get desktopPhoneStepsTitle => '3ステップでペアリング';
 
   @override
-  String get desktopPhoneStep1 => 'スマホ版 DSH Go を開き「デバイス」へ進みます';
+  String get desktopPhoneStep1 => 'スマホ版 小鲸鱼 を開き「デバイス」へ進みます';
 
   @override
   String get desktopPhoneStep2 => 'スキャンをタップして左の QR コードを読み取ります';
@@ -11735,7 +11735,7 @@ class L10nJa extends L10n {
   String get desktopRemotePairStart => 'スマホQRでペアリング';
 
   @override
-  String get desktopRemotePairQrHint => 'スマホ版 DSH Go でスキャンし、表示された8桁の確認コードを入力してください';
+  String get desktopRemotePairQrHint => 'スマホ版 小鲸鱼 でスキャンし、表示された8桁の確認コードを入力してください';
 
   @override
   String desktopRemotePairClaimedBy(String name) {
@@ -11818,7 +11818,7 @@ class L10nJa extends L10n {
   String get desktopWindowTraySoftwareRender => 'ソフトウェア描画で再起動';
 
   @override
-  String get desktopWindowTrayTip => 'DSH Go';
+  String get desktopWindowTrayTip => '小鲸鱼';
 
   @override
   String get desktopWindowTrayCheckUpdate => 'アップデートを確認';
@@ -12104,7 +12104,7 @@ class L10nJa extends L10n {
   String get engineAccountFinishInBrowser => 'ブラウザでログインを完了してください';
 
   @override
-  String get engineAccountReturnToDsh => 'ログイン完了後にDSH Goへ戻ってください';
+  String get engineAccountReturnToDsh => 'ログイン完了後に小鲸鱼へ戻ってください';
 
   @override
   String get engineAccountFinishingSignIn => 'ログインを完了しています';
@@ -14597,11 +14597,11 @@ class L10nJa extends L10n {
   String get fileSharingBannerExitOnly => 'メンテナンスモードのみ終了';
 
   @override
-  String get fileSharingMountGuideTitle => 'DSH Goフォルダのマウント方法';
+  String get fileSharingMountGuideTitle => '小鲸鱼フォルダのマウント方法';
 
   @override
   String get fileSharingMountGuideBody =>
-      'この端末では標準のファイルピッカー入口が提供されていません（一部のカスタムAndroid ROMでよく見られます）。SAF対応の外部ファイルマネージャーから手動でマウントしてください：\n\n1. MTマネージャーまたはMaterial Filesを開く\n2. サイドバーから「ローカルストレージを追加」/「ストレージアクセスフレームワーク」を選択\n3. 一覧から「DSH Go」のワークスペースまたはルートディレクトリを選んで権限を付与\n\nヒント：PCとUSB（MTP）接続してもこのフォルダは表示されません。上のスイッチをオフにすると、保存済みブックマークの権限も即座に解除されます。';
+      'この端末では標準のファイルピッカー入口が提供されていません（一部のカスタムAndroid ROMでよく見られます）。SAF対応の外部ファイルマネージャーから手動でマウントしてください：\n\n1. MTマネージャーまたはMaterial Filesを開く\n2. サイドバーから「ローカルストレージを追加」/「ストレージアクセスフレームワーク」を選択\n3. 一覧から「小鲸鱼」のワークスペースまたはルートディレクトリを選んで権限を付与\n\nヒント：PCとUSB（MTP）接続してもこのフォルダは表示されません。上のスイッチをオフにすると、保存済みブックマークの権限も即座に解除されます。';
 
   @override
   String get fileSharingMountGuideEnableFirst =>
@@ -14706,7 +14706,7 @@ class L10nJa extends L10n {
   String get harmonyPageUnavailable => 'このバージョンではこのページを利用できません';
 
   @override
-  String get harmonyNotificationSettingsFailed => 'システム設定を開けませんでした。「設定 → 通知とステータスバー → DSH Go」でオンにしてください';
+  String get harmonyNotificationSettingsFailed => 'システム設定を開けませんでした。「設定 → 通知とステータスバー → 小鲸鱼」でオンにしてください';
 
   @override
   String get harmonySearchUnavailable => 'このバージョンではこの機能を利用できません';
@@ -14840,7 +14840,7 @@ class L10nJa extends L10n {
   String get harmonyLiveBlockedTitle => 'システムで進行状況通知が許可されていません';
 
   @override
-  String get harmonyLiveBlockedText => 'システム設定でDSH Goの通知をオンにしてください';
+  String get harmonyLiveBlockedText => 'システム設定で小鲸鱼の通知をオンにしてください';
 
   @override
   String get harmonyAlertsOffTitle => 'リマインド通知がオフです';
@@ -15957,7 +15957,7 @@ class L10nJa extends L10n {
   String get hubSettingsStorageAllow => '読み書きを許可';
 
   @override
-  String get hubSettingsStorageDenied => 'ストレージ権限がありません。システム設定で DSH Go の「すべてのファイルへのアクセス」を許可してからお試しください';
+  String get hubSettingsStorageDenied => 'ストレージ権限がありません。システム設定で 小鲸鱼 の「すべてのファイルへのアクセス」を許可してからお試しください';
 
   @override
   String get hubSettingsRestartRequired => 'エンジンの再起動後に反映されます';
@@ -16318,10 +16318,10 @@ class L10nJa extends L10n {
   String get hubTableTintNoneHint => '罫線のみの最もシンプルな表示';
 
   @override
-  String get hubAbout => 'DSH Go について';
+  String get hubAbout => '小鲸鱼 について';
 
   @override
-  String get hubAboutAuthor => 'DSH Go 原作者';
+  String get hubAboutAuthor => '小鲸鱼 原作者';
 
   @override
   String get hubAboutWebsite => '個人サイト';
@@ -16416,7 +16416,7 @@ class L10nJa extends L10n {
   String get easterEggTicketTitle => '煙突の底の隠し扉をノックしました';
 
   @override
-  String get easterEggTicketBody => 'ここまで見つけてくれてありがとう。DSH Go はスマホの中を自由に泳ぐ小さなトビウオです。あなたのひらめきを形にする旅のお供になれますように。';
+  String get easterEggTicketBody => 'ここまで見つけてくれてありがとう。小鲸鱼 はスマホの中を自由に泳ぐ小さなトビウオです。あなたのひらめきを形にする旅のお供になれますように。';
 
   @override
   String get easterEggTicketFirstEcho => '出会いの日';
@@ -16492,7 +16492,7 @@ class L10nJa extends L10n {
 
   @override
   String stargazerBadgeDesc(String login) {
-    return 'GitHub で DSH Go に Star を灯した · @$login を刻印済み';
+    return 'GitHub で 小鲸鱼 に Star を灯した · @$login を刻印済み';
   }
 
   @override
@@ -16740,7 +16740,7 @@ class L10nJa extends L10n {
   String get iosSaveToFiles => '「ファイル」に保存';
 
   @override
-  String get iosFilesFolderHint => '「ファイル」アプリのDSH Goフォルダ';
+  String get iosFilesFolderHint => '「ファイル」アプリの小鲸鱼フォルダ';
 
   @override
   String get iosSavingToFiles => '「ファイル」に保存中…';
@@ -16752,7 +16752,7 @@ class L10nJa extends L10n {
   String get iosEnableBanners => 'バナーが表示されない場合は、システム設定で「バナー」をオンにしてください';
 
   @override
-  String get iosNotificationSettingsFailed => 'システム設定を開けませんでした。「設定 → DSH Go → 通知」でオンにしてください';
+  String get iosNotificationSettingsFailed => 'システム設定を開けませんでした。「設定 → 小鲸鱼 → 通知」でオンにしてください';
 
   @override
   String get iosRemoteAlertsRequirement =>
@@ -17242,7 +17242,7 @@ class L10nJa extends L10n {
   String get iconShortcutAdd => 'ホーム画面に追加';
 
   @override
-  String get iconShortcutNote => 'システムの制限によりアプリアイコン自体は自由に変更できないため、DSH Goを開く別のショートカットを作成します。ランチャーによっては角に小さなバッジが付きます。';
+  String get iconShortcutNote => 'システムの制限によりアプリアイコン自体は自由に変更できないため、小鲸鱼を開く別のショートカットを作成します。ランチャーによっては角に小さなバッジが付きます。';
 
   @override
   String get iconShortcutAdded => 'ホーム画面に追加しました';
@@ -17251,7 +17251,7 @@ class L10nJa extends L10n {
   String get iconShortcutConfirm => '表示されたダイアログで確認してください';
 
   @override
-  String get iconShortcutNoDialog => 'ダイアログが出ない場合は、システム設定でDSH Goにホーム画面ショートカットの作成を許可してください';
+  String get iconShortcutNoDialog => 'ダイアログが出ない場合は、システム設定で小鲸鱼にホーム画面ショートカットの作成を許可してください';
 
   @override
   String get iconShortcutSettings => '設定を開く';
@@ -17511,19 +17511,19 @@ class L10nJa extends L10n {
   String get liveBlockedTitle => 'ライブアクティビティの権限がオフです';
 
   @override
-  String get liveBlockedText => 'システム設定でDSH Goの「ライブアクティビティ」をオンにしてください（機種によっては「ライブアラート」などの名称です）。';
+  String get liveBlockedText => 'システム設定で小鲸鱼の「ライブアクティビティ」をオンにしてください（機種によっては「ライブアラート」などの名称です）。';
 
   @override
-  String get liveBlockedTextXiaomi => 'システム設定でDSH Goの「ライブアクティビティ」または「フォーカス通知」（Super Island）をオンにしてください。';
+  String get liveBlockedTextXiaomi => 'システム設定で小鲸鱼の「ライブアクティビティ」または「フォーカス通知」（Super Island）をオンにしてください。';
 
   @override
-  String get liveBlockedTextOppo => 'システム設定でDSH Goの「Fluid Cloud」（ライブアラート）をオンにしてください。';
+  String get liveBlockedTextOppo => 'システム設定で小鲸鱼の「Fluid Cloud」（ライブアラート）をオンにしてください。';
 
   @override
-  String get liveBlockedTextHonor => 'システム設定でDSH Goの「Magic Capsule」（ライブアクティビティ）をオンにしてください。';
+  String get liveBlockedTextHonor => 'システム設定で小鲸鱼の「Magic Capsule」（ライブアクティビティ）をオンにしてください。';
 
   @override
-  String get liveBlockedTextSamsung => 'システム設定でDSH Goの「ライブ通知」（Now Bar）をオンにしてください。';
+  String get liveBlockedTextSamsung => 'システム設定で小鲸鱼の「ライブ通知」（Now Bar）をオンにしてください。';
 
   @override
   String get liveChannelBlockedTitle => 'ライブアクティビティ通知チャンネルがオフまたはミュートです';
@@ -17535,7 +17535,7 @@ class L10nJa extends L10n {
   String get liveFocusBlockedTitle => 'HyperOSフォーカス通知がオフです';
 
   @override
-  String get liveFocusBlockedText => 'システムの通知設定でDSH Goの「フォーカス通知」または「Super Island」の権限をオンにしてください。';
+  String get liveFocusBlockedText => 'システムの通知設定で小鲸鱼の「フォーカス通知」または「Super Island」の権限をオンにしてください。';
 
   @override
   String get liveDiagBackendAndroid16 => 'Android 16 Live Updates';
@@ -17581,7 +17581,7 @@ class L10nJa extends L10n {
   String get liveIosUnsupported => 'iOS 16.2以降が必要です';
 
   @override
-  String get liveIosBlockedText => '「設定」→「DSH Go」で「ライブアクティビティ」をオンにしてください';
+  String get liveIosBlockedText => '「設定」→「小鲸鱼」で「ライブアクティビティ」をオンにしてください';
 
   @override
   String get localeTitle => '言語';
@@ -17731,7 +17731,7 @@ class L10nJa extends L10n {
   String get marketInstallRefused => 'このエンジンではマーケットプラグインをインストールできません';
 
   @override
-  String get localEnvChooseUseTitle => 'DSH Goをどのように使いますか？';
+  String get localEnvChooseUseTitle => '小鲸鱼をどのように使いますか？';
 
   @override
   String get localEnvTavernTitle => 'キャラクターと話す';
@@ -17744,7 +17744,7 @@ class L10nJa extends L10n {
 
   @override
   String get marketDisclaimerBody =>
-      'サードパーティ製プラグインは各開発者が提出・保守しています。掲載や自動チェックの通過はDSH Go公式による推奨ではなく、安全性・プライバシー保護・互換性を保証するものでもありません。プラグイン内の外部リンク・宣伝・有料サービスはDSH Go公式サービスではありません。\n\nプラグインはインターネットに接続したり、リモートコンテンツを読み込んだり、実行権限の範囲内でデータを読み取り・変更・送信したりする場合があります。インストールや更新の前に、開発者・提供元・必要な権限・プライバシー説明を確認してください。信頼できないプラグインにパスワードやAPIキーなどの機密情報を入力したり、不明なリンクからログイン・決済を行ったりしないでください。\n\nサードパーティ製プラグインおよびサービスについては、法令に基づき各開発者が責任を負います。本免責事項は、法令上ユーザーに認められる権利を制限するものではなく、適用法令に基づきDSH Goが負う責任を免除するものでもありません。異常を見つけた場合はプラグインを無効化し、プラグイン名・バージョン・問題の内容をプロジェクトのフィードバック窓口へご報告ください。キーや未マスクのログは添付しないでください。';
+      'サードパーティ製プラグインは各開発者が提出・保守しています。掲載や自動チェックの通過は小鲸鱼公式による推奨ではなく、安全性・プライバシー保護・互換性を保証するものでもありません。プラグイン内の外部リンク・宣伝・有料サービスは小鲸鱼公式サービスではありません。\n\nプラグインはインターネットに接続したり、リモートコンテンツを読み込んだり、実行権限の範囲内でデータを読み取り・変更・送信したりする場合があります。インストールや更新の前に、開発者・提供元・必要な権限・プライバシー説明を確認してください。信頼できないプラグインにパスワードやAPIキーなどの機密情報を入力したり、不明なリンクからログイン・決済を行ったりしないでください。\n\nサードパーティ製プラグインおよびサービスについては、法令に基づき各開発者が責任を負います。本免責事項は、法令上ユーザーに認められる権利を制限するものではなく、適用法令に基づき小鲸鱼が負う責任を免除するものでもありません。異常を見つけた場合はプラグインを無効化し、プラグイン名・バージョン・問題の内容をプロジェクトのフィードバック窓口へご報告ください。キーや未マスクのログは添付しないでください。';
 
   @override
   String get marketDisclaimerLeave => '今は入らない';
@@ -17756,7 +17756,7 @@ class L10nJa extends L10n {
   String get marketSectionOfficial => '公式';
 
   @override
-  String get marketSectionAdapted => 'DSH Go対応';
+  String get marketSectionAdapted => '小鲸鱼対応';
 
   @override
   String get marketSectionAll => 'すべて';
@@ -17774,7 +17774,7 @@ class L10nJa extends L10n {
   String get marketTierOfficial => '公式';
 
   @override
-  String get marketTierAdapted => 'DSH Go対応';
+  String get marketTierAdapted => '小鲸鱼対応';
 
   @override
   String get marketRiskMedium => '中リスク';
@@ -17819,10 +17819,10 @@ class L10nJa extends L10n {
   String get marketFlagObfuscatedBody => '圧縮または難読化された大きなファイルが含まれており、動作を把握しにくくなっています';
 
   @override
-  String get marketFlagNotAdapted => 'DSH Go未対応';
+  String get marketFlagNotAdapted => '小鲸鱼未対応';
 
   @override
-  String get marketFlagNotAdaptedBody => 'DSH Goネイティブプロトコルが宣言されていないため、アプリ内のネイティブ画面はありません';
+  String get marketFlagNotAdaptedBody => '小鲸鱼ネイティブプロトコルが宣言されていないため、アプリ内のネイティブ画面はありません';
 
   @override
   String get marketFlagOtherBody => '自動チェックで検出されたその他の特徴です';
@@ -17858,11 +17858,11 @@ class L10nJa extends L10n {
   String get marketPinnedVersion => 'バージョン固定';
 
   @override
-  String get marketRequiresApp => 'DSH Goが必要';
+  String get marketRequiresApp => '小鲸鱼が必要';
 
   @override
   String marketNeedsApp(String version) {
-    return 'DSH Go $version以降が必要です';
+    return '小鲸鱼 $version以降が必要です';
   }
 
   @override
@@ -17916,7 +17916,7 @@ class L10nJa extends L10n {
   }
 
   @override
-  String get marketViewOfficial => 'DSH Goマーケット';
+  String get marketViewOfficial => '小鲸鱼マーケット';
 
   @override
   String get marketViewCommunity => 'コミュニティカタログ';
@@ -17940,10 +17940,10 @@ class L10nJa extends L10n {
   String get marketSwitchSource => 'データソースを切り替え';
 
   @override
-  String get marketSourceNotePro => 'Bruce Van氏がMITライセンスで保守しているサードパーティ製コミュニティカタログです。DSH Go公式サービスではなく、掲載は安全審査を意味しません。';
+  String get marketSourceNotePro => 'Bruce Van氏がMITライセンスで保守しているサードパーティ製コミュニティカタログです。小鲸鱼公式サービスではなく、掲載は安全審査を意味しません。';
 
   @override
-  String get marketSourceNoteDshfind => 'dshfind提供のサードパーティ製コミュニティカタログです。DSH Go公式サービスではなく、掲載は安全審査を意味しません。';
+  String get marketSourceNoteDshfind => 'dshfind提供のサードパーティ製コミュニティカタログです。小鲸鱼公式サービスではなく、掲載は安全審査を意味しません。';
 
   @override
   String get marketOfficialEmpty => '公式カタログにはまだプラグインがありません';
@@ -17952,7 +17952,7 @@ class L10nJa extends L10n {
   String get marketTagsTitle => 'タグ';
 
   @override
-  String get marketFeaturesTitle => 'DSH Go対応機能';
+  String get marketFeaturesTitle => '小鲸鱼対応機能';
 
   @override
   String get marketFeatureNativeSlots => 'ネイティブスロット';
@@ -19794,7 +19794,7 @@ class L10nJa extends L10n {
   String get phoneDndEnabled => '邪魔しないモードをオンにしました';
 
   @override
-  String get phoneDndShizukuPermissionFailed => '許可されていません。Shizuku の「アプリ管理」で DSH Go を許可してください';
+  String get phoneDndShizukuPermissionFailed => '許可されていません。Shizuku の「アプリ管理」で 小鲸鱼 を許可してください';
 
   @override
   String get phoneDndPairedConnect => 'ペアリングが完了しました。「接続」をタップしてください';
@@ -19899,7 +19899,7 @@ class L10nJa extends L10n {
   String get phoneDndRootConnected => 'root に接続しました。切断後はここで再選択が必要です。「詳細設定」で「root チャンネルを維持」をオンにすると切断時に自動で再申請します。';
 
   @override
-  String get phoneDndRootConnectedKept => 'root に接続しました。切断後は DSH Go が自動で再申請します。';
+  String get phoneDndRootConnectedKept => 'root に接続しました。切断後は 小鲸鱼 が自動で再申請します。';
 
   @override
   String get phoneDndRootRetry => 'root 権限を再申請';
@@ -19914,10 +19914,10 @@ class L10nJa extends L10n {
   String get phoneDndStartShizuku => 'Shizuku を開き、Wi‑Fi 接続下で「ワイヤレスデバッグで開始」の手順を行ってください。戻ると自動で更新されます。';
 
   @override
-  String get phoneDndGrantShizukuHint => 'Shizuku は起動済みです。次に DSH Go への許可を与えてください。';
+  String get phoneDndGrantShizukuHint => 'Shizuku は起動済みです。次に 小鲸鱼 への許可を与えてください。';
 
   @override
-  String get phoneDndGrantShizuku => 'DSH Go を許可';
+  String get phoneDndGrantShizuku => '小鲸鱼 を許可';
 
   @override
   String get phoneDndShizukuAllSet => 'Shizuku が起動・許可されました。次にバックグラウンド画面へ接続します。';
@@ -19929,7 +19929,7 @@ class L10nJa extends L10n {
   String get phoneDndShizukuRunning => 'Shizuku 実行中';
 
   @override
-  String get phoneDndShizukuGranted => 'DSH Go 許可済み';
+  String get phoneDndShizukuGranted => '小鲸鱼 許可済み';
 
   @override
   String get phoneDndShizukuCompatibility => 'この Android バージョンには公式版 Shizuku との互換性の問題があります。';
@@ -20038,7 +20038,7 @@ class L10nJa extends L10n {
   String get phoneOpenAccessibilityFailed => 'システム設定を開けません。「設定 → ユーザー補助」から DSH を探してください';
 
   @override
-  String get phoneOpenAppInfoFailed => 'アプリ情報を開けません。「設定 → アプリ」から DSH Go を探してください';
+  String get phoneOpenAppInfoFailed => 'アプリ情報を開けません。「設定 → アプリ」から 小鲸鱼 を探してください';
 
   @override
   String get phoneStopFailed => '停止できませんでした。フローティングバーまたは通知の「停止」をタップしてください';
@@ -20289,14 +20289,13 @@ class L10nJa extends L10n {
 
   @override
   String get phoneRestrictedTryOverlay =>
-      'まず「フローティングウィンドウ」設定で DSH Go のスイッチを一度タップし、「制限付き設定」の表示が出たら「OK」をタップしてください（この手順を行わないと下の項目が表示されません）。';
+      'まず「フローティングウィンドウ」設定で 小鲸鱼 のスイッチを一度タップし、「制限付き設定」の表示が出たら「OK」をタップしてください（この手順を行わないと下の項目が表示されません）。';
 
   @override
-  String get phoneRestrictedBackOverlay => '「フローティングウィンドウ」設定に戻り、DSH Go をオンにします。';
+  String get phoneRestrictedBackOverlay => '「フローティングウィンドウ」設定に戻り、小鲸鱼 をオンにします。';
 
   @override
-  String get phoneRestrictedHuaweiOverlay =>
-      'Huawei HarmonyOS 4 以前では通常この手順は不要です。そのまま「フローティングウィンドウ」で DSH Go をオンにしてください。';
+  String get phoneRestrictedHuaweiOverlay => 'Huawei HarmonyOS 4 以前では通常この手順は不要です。そのまま「フローティングウィンドウ」で 小鲸鱼 をオンにしてください。';
 
   @override
   String get phoneRestrictedHuaweiAccessibility => 'Huawei HarmonyOS 4 以前では通常この手順は不要です。そのまま「ユーザー補助」で DSH をオンにしてください。';
@@ -20819,7 +20818,7 @@ class L10nJa extends L10n {
   String get phoneControlEnabledPending => 'オン · エンジン起動後に有効になります';
 
   @override
-  String get phoneReturnAfterDone => '完了後に DSH Go へ戻る';
+  String get phoneReturnAfterDone => '完了後に 小鲸鱼 へ戻る';
 
   @override
   String get phoneReturnAfterDoneHint => 'フローティングバーを閉じ、チャット画面に戻って結果を表示';
@@ -21401,14 +21400,14 @@ class L10nJa extends L10n {
 
   @override
   String get phoneBackgroundGuideBody =>
-      '承認が必要なときは DSH Go のカードがポップアップします。カードを使えない場合は通知を送るか、アプリへ切り替えます。\n\nシステム設定でスマホ操作の通知とポップアップ表示を許可してください。';
+      '承認が必要なときは 小鲸鱼 のカードがポップアップします。カードを使えない場合は通知を送るか、アプリへ切り替えます。\n\nシステム設定でスマホ操作の通知とポップアップ表示を許可してください。';
 
   @override
   String get phoneBackgroundOemHint => 'システム権限画面で「バックグラウンドでのポップアップ表示」（機種により名称が異なります）を許可すると、タスク終了後によりスムーズに自動で戻れます。';
 
   @override
   String get phoneBackgroundReturnHint =>
-      'タスク終了後に自動で戻らない場合は、通知の「タスク完了 · 結果を見る」をタップしてください。通知やバックグラウンドポップアップが制限されている場合は手動で DSH Go に切り替えてください。';
+      'タスク終了後に自動で戻らない場合は、通知の「タスク完了 · 結果を見る」をタップしてください。通知やバックグラウンドポップアップが制限されている場合は手動で 小鲸鱼 に切り替えてください。';
 
   @override
   String get phoneBackgroundGotIt => '了解';
@@ -21420,7 +21419,7 @@ class L10nJa extends L10n {
   String get phoneBackgroundNotificationBlocked => 'スマホ操作の通知でポップアップ表示を許可してください';
 
   @override
-  String get phonePrivilegedUpgrade => 'このバージョンではこの特権チャンネルに対応していません。DSH Go を更新してください。';
+  String get phonePrivilegedUpgrade => 'このバージョンではこの特権チャンネルに対応していません。小鲸鱼 を更新してください。';
 
   @override
   String get phonePrivilegedSui => 'Sui';
@@ -21453,11 +21452,11 @@ class L10nJa extends L10n {
   String get phonePrivilegedSuggested => '推奨';
 
   @override
-  String get phonePrivilegedRootRiskTitle => 'DSH Go に root 権限を付与しますか？';
+  String get phonePrivilegedRootRiskTitle => '小鲸鱼 に root 権限を付与しますか？';
 
   @override
   String get phonePrivilegedRootRiskBody =>
-      'Magisk・KernelSU・APatch の承認ダイアログが表示されます。許可すると、DSH Go はバックグラウンドサービスを root 権限で実行します。\n\n「root チャンネルを維持」をオンにしている場合のみ、切断や再起動後に自動で再申請します。';
+      'Magisk・KernelSU・APatch の承認ダイアログが表示されます。許可すると、小鲸鱼 はバックグラウンドサービスを root 権限で実行します。\n\n「root チャンネルを維持」をオンにしている場合のみ、切断や再起動後に自動で再申請します。';
 
   @override
   String phoneKeepTitle(String mode) {
@@ -21472,7 +21471,7 @@ class L10nJa extends L10n {
   }
 
   @override
-  String get phoneKeepRootDescription => '切断、アプリの再起動、または端末の再起動後に、DSH Go が自動で root マネージャーへ再申請します。許可するかはマネージャー側の設定に従います。';
+  String get phoneKeepRootDescription => '切断、アプリの再起動、または端末の再起動後に、小鲸鱼 が自動で root マネージャーへ再申請します。許可するかはマネージャー側の設定に従います。';
 
   @override
   String get phoneKeepSharedDescription => '切断、アプリの再起動、または端末の再起動後に、既存の許可を使って自動で再接続します。新たに権限を申請することはありません。';
@@ -21998,7 +21997,7 @@ class L10nJa extends L10n {
   String get phoneModeAutoNoteTitle => '以下は引き続きユーザーが操作します';
 
   @override
-  String get phoneModeAutoNote => 'システム設定や権限画面、パスワードや認証コード、DSH Go 自身は引き続きユーザーが操作します。銀行・決済アプリはデフォルトで対象外です（設定で変更可能）。';
+  String get phoneModeAutoNote => 'システム設定や権限画面、パスワードや認証コード、小鲸鱼 自身は引き続きユーザーが操作します。銀行・決済アプリはデフォルトで対象外です（設定で変更可能）。';
 
   @override
   String get phoneModeAutoUnlockNote => 'AI にシステム設定やパスワード入力なども任せる場合は、「設定 › スマホ操作 › 制限を解除」から有効にできます。';
@@ -22016,7 +22015,7 @@ class L10nJa extends L10n {
   String get phoneYoursSecrets => 'パスワードと認証コード';
 
   @override
-  String get phoneYoursOwnApp => 'DSH Go 自身';
+  String get phoneYoursOwnApp => '小鲸鱼 自身';
 
   @override
   String get phoneYoursDenyList => 'アプリルールで「操作しない」に設定されたアプリ（デフォルトで銀行・決済系を含む）';
@@ -22040,10 +22039,10 @@ class L10nJa extends L10n {
   String get phoneUnlockSecretsHint => 'パスワード・認証コード・決済パスワードを入力';
 
   @override
-  String get phoneUnlockOwnApp => 'DSH Go 自身';
+  String get phoneUnlockOwnApp => '小鲸鱼 自身';
 
   @override
-  String get phoneUnlockOwnAppHint => 'DSH Go の画面を読み取り・開く';
+  String get phoneUnlockOwnAppHint => '小鲸鱼 の画面を読み取り・開く';
 
   @override
   String get phoneUnlockBusy => 'タスク実行中は有効にできません。終了後にお試しください';
@@ -22076,7 +22075,7 @@ class L10nJa extends L10n {
   String get phoneUnlockConfirmSecretsTitle => 'AI にパスワードと認証コードの入力を許可しますか？';
 
   @override
-  String get phoneUnlockConfirmOwnAppTitle => 'AI に DSH Go 自身の読み取りを許可しますか？';
+  String get phoneUnlockConfirmOwnAppTitle => 'AI に 小鲸鱼 自身の読み取りを許可しますか？';
 
   @override
   String get phoneUnlockCanTitle => '有効にすると AI ができること';
@@ -22118,10 +22117,10 @@ class L10nJa extends L10n {
   String get phoneUnlockSecretsRisk2 => '意図しない決済や送金が完了してしまう恐れがあります';
 
   @override
-  String get phoneUnlockOwnAppCan1 => 'DSH Go のページを開く（タップや入力は引き続き禁止）';
+  String get phoneUnlockOwnAppCan1 => '小鲸鱼 のページを開く（タップや入力は引き続き禁止）';
 
   @override
-  String get phoneUnlockOwnAppCan2 => 'DSH Go 画面上のチャットや設定を読み取る';
+  String get phoneUnlockOwnAppCan2 => '小鲸鱼 画面上のチャットや設定を読み取る';
 
   @override
   String get phoneUnlockOwnAppRisk1 => '画面上のテキストに AI を誤誘導する指示が含まれている可能性があります';
@@ -22136,7 +22135,7 @@ class L10nJa extends L10n {
   String get phoneUnlockDisclaimer2 => 'AI は Web ページ・メッセージ・ファイル内の内容によって誤誘導される可能性があります。';
 
   @override
-  String get phoneUnlockDisclaimer3 => 'これによって生じたアカウント・資金・データ・端末の損害はすべてユーザー自身の責任となり、DSH Go および開発者は一切の責任を負いません。';
+  String get phoneUnlockDisclaimer3 => 'これによって生じたアカウント・資金・データ・端末の損害はすべてユーザー自身の責任となり、小鲸鱼 および開発者は一切の責任を負いません。';
 
   @override
   String get phoneUnlockDisclaimer4 => '必要なときだけ一時的にオンにし、完了後はオフにすることを推奨します。';
@@ -22161,7 +22160,7 @@ class L10nJa extends L10n {
   }
 
   @override
-  String get searchKwPhoneUnlock => '制限解除,制限を解除,パスワード,認証コード,システム設定,DSH Go 自身,リスク,免責';
+  String get searchKwPhoneUnlock => '制限解除,制限を解除,パスワード,認証コード,システム設定,小鲸鱼 自身,リスク,免責';
 
   @override
   String get pluginConfigUnsaved => '未保存';
@@ -22655,7 +22654,7 @@ class L10nJa extends L10n {
   String get pluginsFileWriteFailed => 'ファイルに書き込めませんでした';
 
   @override
-  String get pluginsProfileTitle => 'DSH Go 設定';
+  String get pluginsProfileTitle => '小鲸鱼 設定';
 
   @override
   String get pluginsGistTokenInvalid => 'GitHub トークンが無効か、Gist 権限がありません';
@@ -23239,7 +23238,7 @@ class L10nJa extends L10n {
   String get pluginsNotifications => '通知';
 
   @override
-  String get pluginsNotificationSettingsFailed => 'システム設定を開けません。「設定 › アプリ › DSH Go › 通知」から有効にしてください';
+  String get pluginsNotificationSettingsFailed => 'システム設定を開けません。「設定 › アプリ › 小鲸鱼 › 通知」から有効にしてください';
 
   @override
   String get pluginsSystemNotificationsOff => 'システム通知がオフです';
@@ -23523,7 +23522,7 @@ class L10nJa extends L10n {
   String get pluginsShareOpenFailed => 'この共有コードを開けませんでした';
 
   @override
-  String get pluginsPluginShareTitle => 'DSH Go プラグイン';
+  String get pluginsPluginShareTitle => '小鲸鱼 プラグイン';
 
   @override
   String get pluginsShareSheetOpenFailed => '共有メニューを開けませんでした';
@@ -23899,7 +23898,7 @@ class L10nJa extends L10n {
 
   @override
   String plugslotsIssueNeedsApp(String version) {
-    return 'DSH Go $version 以降が必要です';
+    return '小鲸鱼 $version 以降が必要です';
   }
 
   @override
@@ -24564,7 +24563,7 @@ class L10nJa extends L10n {
   String get remoteErrHostNotOwned => 'このホストはあなたの DSH Remote アカウントに紐付いていません';
 
   @override
-  String get remoteErrUpdateNeeded => 'バージョンが一致しません。DSH Go とホストの Remote プラグインを更新してください';
+  String get remoteErrUpdateNeeded => 'バージョンが一致しません。小鲸鱼 とホストの Remote プラグインを更新してください';
 
   @override
   String get remoteErrVersionIncompatible => 'ホスト上の DSH または Remote プラグインの更新が必要です';
@@ -26331,7 +26330,7 @@ class L10nJa extends L10n {
 
   @override
   String get remotePairNeedsDeepSeekBody =>
-      'まず DSH Go で DeepSeek アカウントにログインしてください。\n\nペアリングではこのスマホを識別するためのアカウント ID のみを使用し、パスワード・Cookie・トークンは一切送信しません。';
+      'まず 小鲸鱼 で DeepSeek アカウントにログインしてください。\n\nペアリングではこのスマホを識別するためのアカウント ID のみを使用し、パスワード・Cookie・トークンは一切送信しません。';
 
   @override
   String get remotePairScanHint => 'パソコンの Remote プラグインに表示されたペアリング QR コードに向けてください';
@@ -26435,7 +26434,7 @@ class L10nJa extends L10n {
   String get remotePairScanAgain => 'もう一度スキャン';
 
   @override
-  String get remotePairErrInvalidCode => 'DSH Go のペアリング用 QR コードではありません';
+  String get remotePairErrInvalidCode => '小鲸鱼 のペアリング用 QR コードではありません';
 
   @override
   String get remotePairErrOtherServer => '別の Remote サーバーの QR コードです';
@@ -26588,7 +26587,7 @@ class L10nJa extends L10n {
   String get riskPetOverlayTitle => '他のアプリの上に重ねて表示しますか？';
 
   @override
-  String get riskPetOverlayBody => 'システム設定でDSH Goに「他のアプリの上に重ねて表示」を許可すると、他のアプリの上にもペットを表示できます。';
+  String get riskPetOverlayBody => 'システム設定で小鲸鱼に「他のアプリの上に重ねて表示」を許可すると、他のアプリの上にもペットを表示できます。';
 
   @override
   String get riskPetOverlayAction => '設定を開く';
@@ -26604,19 +26603,19 @@ class L10nJa extends L10n {
 
   @override
   String askAiAboutApp(String question) {
-    return 'DSH Goアプリについて：$question';
+    return '小鲸鱼アプリについて：$question';
   }
 
   @override
   String askAiWithGuide(String question) {
-    return 'DSH Goアプリについて：$question\n添付の使い方ガイドに沿って回答してください。';
+    return '小鲸鱼アプリについて：$question\n添付の使い方ガイドに沿って回答してください。';
   }
 
   @override
-  String get askAiNoGuide => 'このホストにはDSH Goの使い方ガイドがないため、回答が正確でない場合があります';
+  String get askAiNoGuide => 'このホストには小鲸鱼の使い方ガイドがないため、回答が正確でない場合があります';
 
   @override
-  String get askAiQuestionOverview => 'DSH Goで何ができますか？どこから始めればいいですか？';
+  String get askAiQuestionOverview => '小鲸鱼で何ができますか？どこから始めればいいですか？';
 
   @override
   String get askAiQuestionPhoneControl => 'スマホ操作はどのような仕組みですか？どんなリスクがありますか？';
@@ -26714,7 +26713,7 @@ class L10nJa extends L10n {
   }
 
   @override
-  String get rootAuthorizeRiskTitle => 'DSH Go に Root 権限を渡しますか？';
+  String get rootAuthorizeRiskTitle => '小鲸鱼 に Root 権限を渡しますか？';
 
   @override
   String get rootAuthorizeRiskBody =>
@@ -27658,7 +27657,7 @@ class L10nJa extends L10n {
 
   @override
   String get shellOfficialChannelsMessage =>
-      '最近DSH Goになりすました偽サイトや改ざんパッケージが出回っており、マルウェア混入の恐れがあります。必ず下記の公式経路のみからダウンロードし、第三者サイトからは入手しないでください。';
+      '最近小鲸鱼になりすました偽サイトや改ざんパッケージが出回っており、マルウェア混入の恐れがあります。必ず下記の公式経路のみからダウンロードし、第三者サイトからは入手しないでください。';
 
   @override
   String get shellOfficialDownloadSection => '唯一の公式ダウンロード経路';
@@ -27685,7 +27684,7 @@ class L10nJa extends L10n {
 
   @override
   String get shellUsageTermsBody =>
-      'DSH GoはDeepSeek Harnessをベースにした非公式のオープンソースアプリ（AGPL-3.0）です。ご利用になるモデル、リモートホスト、プラグインにはそれぞれの規約が適用されます。';
+      '小鲸鱼はDeepSeek Harnessをベースにした非公式のオープンソースアプリ（AGPL-3.0）です。ご利用になるモデル、リモートホスト、プラグインにはそれぞれの規約が適用されます。';
 
   @override
   String get shellUsageDisclaimerTitle => 'リスク案内と免責事項';
@@ -28356,7 +28355,7 @@ class L10nJa extends L10n {
 
   @override
   String shellSkillInstallPrompt(String skill) {
-    return 'このホストにDSH Goのインターフェーススキル $skill をインストールしてください：';
+    return 'このホストに小鲸鱼のインターフェーススキル $skill をインストールしてください：';
   }
 
   @override
@@ -28611,7 +28610,7 @@ class L10nJa extends L10n {
   String get slimStepTitle => '表示をシンプルにしますか？';
 
   @override
-  String get slimStepMessage => 'DSH Goには多くの機能があります。使わない機能は先に隠しておけます。設定 › インターフェース からいつでも変更できます。';
+  String get slimStepMessage => '小鲸鱼には多くの機能があります。使わない機能は先に隠しておけます。設定 › インターフェース からいつでも変更できます。';
 
   @override
   String get slimStepFull => 'フル機能';
@@ -29046,7 +29045,7 @@ class L10nJa extends L10n {
   }
 
   @override
-  String get porchPairWaitingBody => '相手がDSH Goを開くと応答され、成立するとご近所さん一覧に表示されます';
+  String get porchPairWaitingBody => '相手が小鲸鱼を開くと応答され、成立するとご近所さん一覧に表示されます';
 
   @override
   String get porchPairRefused => 'ペアリングできませんでした';
@@ -29456,9 +29455,9 @@ class L10nJa extends L10n {
     String _temp0 = intl.Intl.pluralLogic(
       hours,
       locale: localeName,
-      other: 'このクジラはもう$hours時間、DSH Goでいっしょに過ごしてるよ⁠〜',
-      one: 'このクジラはもう1時間、DSH Goでいっしょに過ごしてるよ⁠〜',
-      zero: 'このクジラはもう30分、DSH Goでいっしょに過ごしてるよ⁠〜',
+      other: 'このクジラはもう$hours時間、小鲸鱼でいっしょに過ごしてるよ⁠〜',
+      one: 'このクジラはもう1時間、小鲸鱼でいっしょに過ごしてるよ⁠〜',
+      zero: 'このクジラはもう30分、小鲸鱼でいっしょに過ごしてるよ⁠〜',
     );
     return '$_temp0';
   }
@@ -29470,19 +29469,19 @@ class L10nJa extends L10n {
   String get starPromptPlea => 'お願いします〜 本当にすごく大事なんです！！';
 
   @override
-  String get starPromptBody2 => 'ここを気に入ってくれたみたいですね！Starは数秒で終わりますが、もっと多くの人にDSH Goを知ってもらえて、このクジラもさらに張り切れます！';
+  String get starPromptBody2 => 'ここを気に入ってくれたみたいですね！Starは数秒で終わりますが、もっと多くの人に小鲸鱼を知ってもらえて、このクジラもさらに張り切れます！';
 
   @override
   String get starPromptPlea2 => 'あとはあなたのStarひとつだけ〜';
 
   @override
-  String get starPromptBody3 => 'DSH Goは無料・広告なしで、みなさんのStarのおかげで多くの人に届いています。少しでもお役に立てていたら、このクジラにStarを贈ってもらえませんか？';
+  String get starPromptBody3 => '小鲸鱼は無料・広告なしで、みなさんのStarのおかげで多くの人に届いています。少しでもお役に立てていたら、このクジラにStarを贈ってもらえませんか？';
 
   @override
   String get starPromptPlea3 => 'このクジラ、目をキラキラさせて待ってます〜';
 
   @override
-  String get starPromptBody4 => 'ずっとそばにいましたよ。DSH Goが毎日開くアプリになっていたなら、Starは作者へのいちばんのお返しになります。';
+  String get starPromptBody4 => 'ずっとそばにいましたよ。小鲸鱼が毎日開くアプリになっていたなら、Starは作者へのいちばんのお返しになります。';
 
   @override
   String get starPromptPlea4 => 'どうかお願いします、ほんのワンタップだけ〜';
@@ -29503,14 +29502,14 @@ class L10nJa extends L10n {
   String get starPromptLater => 'また今度';
 
   @override
-  String get starSettingsTitle => 'DSH GoにStarをつける';
+  String get starSettingsTitle => '小鲸鱼にStarをつける';
 
   @override
-  String get starMonthTitle => 'DSH Goが1か月を迎えました⁠〜';
+  String get starMonthTitle => '小鲸鱼が1か月を迎えました⁠〜';
 
   @override
   String get starMonthBody =>
-      'パブリックベータ開始から1か月、DSH Goは20以上のバージョンを公開し、たくさんの新機能を追加しながら、ずっと無料・オープンソースで続けてきました。Starが増えるほど多くの人に見つけてもらえます——1か月の記念日に、ひとつ応援していただけませんか？';
+      'パブリックベータ開始から1か月、小鲸鱼は20以上のバージョンを公開し、たくさんの新機能を追加しながら、ずっと無料・オープンソースで続けてきました。Starが増えるほど多くの人に見つけてもらえます——1か月の記念日に、ひとつ応援していただけませんか？';
 
   @override
   String get starMonthPlea => 'すでに3.5万人以上の方が星を灯してくれました。あとはあなたのひとつだけ⁠〜 AIをみんなのものにする夢をいっしょに応援しましょう！';
@@ -29542,7 +29541,7 @@ class L10nJa extends L10n {
   String get phoneStartupPortNotReady => '起動トークンは受信しましたが、ローカルポートの準備が整っていません。ログを確認してください。';
 
   @override
-  String get stateDiagnosticsSubject => 'DSH Go 診断パッケージ';
+  String get stateDiagnosticsSubject => '小鲸鱼 診断パッケージ';
 
   @override
   String get stateStoragePermission => 'ストレージ権限がないため「ダウンロード」に保存できません';
@@ -30814,7 +30813,7 @@ class L10nJa extends L10n {
   String get systemActionsWaitingEngine => 'オン（ローカルエンジンの起動待ち）';
 
   @override
-  String get systemActionsOffScreen => 'オン（DSH Go を画面に戻すと有効）';
+  String get systemActionsOffScreen => 'オン（小鲸鱼 を画面に戻すと有効）';
 
   @override
   String get systemActionsConnecting => '接続中';
@@ -30835,10 +30834,10 @@ class L10nJa extends L10n {
   String get systemActionsRemoteHint => 'システム操作はローカルエンジンのチャットでのみ動作します';
 
   @override
-  String get systemActionsOnScreenTitle => 'DSH Go が画面に表示されている間のみ動作';
+  String get systemActionsOnScreenTitle => '小鲸鱼 が画面に表示されている間のみ動作';
 
   @override
-  String get systemActionsOnScreenBody => 'システムによりバックグラウンドでの実行は制限されています。AI が別アプリを開いた後は、DSH Go に戻ると続行します。';
+  String get systemActionsOnScreenBody => 'システムによりバックグラウンドでの実行は制限されています。AI が別アプリを開いた後は、小鲸鱼 に戻ると続行します。';
 
   @override
   String get systemActionsCanTitle => 'できること';
@@ -30941,7 +30940,7 @@ class L10nJa extends L10n {
   String get systemActionsDisclosureWhenTitle => '実行されるタイミング';
 
   @override
-  String get systemActionsDisclosureWhenBody => 'チャットで必要になり、かつ DSH Go が前面にあるときだけ実行されます。デフォルトは毎回確認します（「フルアクセス」チャットを除く）。';
+  String get systemActionsDisclosureWhenBody => 'チャットで必要になり、かつ 小鲸鱼 が前面にあるときだけ実行されます。デフォルトは毎回確認します（「フルアクセス」チャットを除く）。';
 
   @override
   String get systemActionsDisclosureWhoTitle => '結果の送信先';
@@ -30965,7 +30964,7 @@ class L10nJa extends L10n {
   String get systemActionsHandoffTitle => 'あなたの操作番です';
 
   @override
-  String get systemActionsHandoffNote => '操作を終えたら DSH Go に戻り「続行」をタップしてください。「続行」は確認の合図のみで、AI は他アプリ内の操作を見られません。';
+  String get systemActionsHandoffNote => '操作を終えたら 小鲸鱼 に戻り「続行」をタップしてください。「続行」は確認の合図のみで、AI は他アプリ内の操作を見られません。';
 
   @override
   String get systemActionsHandoffFailed => '反映されませんでした。案内がまだ表示されている場合はもう一度タップしてください';
@@ -30992,7 +30991,7 @@ class L10nJa extends L10n {
   String get systemActionsResultUnsupported => 'HarmonyOS 版ではこの操作に対応していないため、実行されませんでした。';
 
   @override
-  String get systemActionsResultOffScreen => 'DSH Go が画面に表示されていなかったため、実行されませんでした。';
+  String get systemActionsResultOffScreen => '小鲸鱼 が画面に表示されていなかったため、実行されませんでした。';
 
   @override
   String get systemActionsResultUnavailable => 'システム操作がオフまたは接続できないため実行されませんでした。「設定 → システム操作」を確認してください。';
@@ -32103,7 +32102,7 @@ class L10nJa extends L10n {
   }
 
   @override
-  String get tavernStorybookMadeWith => 'DSH Go タバーンで作成';
+  String get tavernStorybookMadeWith => '小鲸鱼 タバーンで作成';
 
   @override
   String get tavernStorybookContents => '目次';
@@ -34960,7 +34959,7 @@ class L10nJa extends L10n {
   String get updateSettingsOpenFailed => 'システム設定を開けませんでした';
 
   @override
-  String get updateSettingsOpenFailedMessage => '「設定 → アプリ → DSH Go」で「不明なアプリのインストール」を許可してから戻ってください。';
+  String get updateSettingsOpenFailedMessage => '「設定 → アプリ → 小鲸鱼」で「不明なアプリのインストール」を許可してから戻ってください。';
 
   @override
   String get updateInstallCancelled => 'インストールをキャンセルしました';
@@ -35043,7 +35042,7 @@ class L10nJa extends L10n {
   String get updateNoReleaseNotes => 'このバージョンのリリースノートはありません。';
 
   @override
-  String get updateInstallKeepsData => 'インストール時にDSH Goは一度終了しますが、チャットと設定はそのまま残ります';
+  String get updateInstallKeepsData => 'インストール時に小鲸鱼は一度終了しますが、チャットと設定はそのまま残ります';
 
   @override
   String get updateNoCompatiblePackage => 'この端末に対応するパッケージがありません';
@@ -35078,7 +35077,7 @@ class L10nJa extends L10n {
   String get updateReadyToInstall => '検証を通過しました。インストールできます。';
 
   @override
-  String get updateAllowInstall => 'DSH Goによるアプリのインストールを許可';
+  String get updateAllowInstall => '小鲸鱼によるアプリのインストールを許可';
 
   @override
   String get updateAllowInstallMessage => 'システム設定で「不明なアプリのインストール」をオンにすると、戻った後に自動で続行します。';
@@ -35160,17 +35159,17 @@ class L10nJa extends L10n {
   String get usageStatsTitle => '匿名の利用統計を送信';
 
   @override
-  String get usageStatsSection => 'DSH Goの改善に協力';
+  String get usageStatsSection => '小鲸鱼の改善に協力';
 
   @override
   String get usageStatsFooter =>
-      'DSH Goの機能利用回数、トークン使用量、端末・バージョン情報のみを集計します。チャット内容、キャラクターカード、ファイル、アカウント情報は含まれません。Google ML Kit SDKの計測には影響しません。';
+      '小鲸鱼の機能利用回数、トークン使用量、端末・バージョン情報のみを集計します。チャット内容、キャラクターカード、ファイル、アカウント情報は含まれません。Google ML Kit SDKの計測には影響しません。';
 
   @override
   String get usageNoticeBody => 'チャット内容や個人情報は含まれません。いつでもオフにできます。';
 
   @override
-  String get usageUpgradeNotice => 'DSH Goの改善に役立てるため、匿名の利用統計機能を追加しました。\nチャット内容や個人情報は含まれません。';
+  String get usageUpgradeNotice => '小鲸鱼の改善に役立てるため、匿名の利用統計機能を追加しました。\nチャット内容や個人情報は含まれません。';
 
   @override
   String get usageV4Welcome => '機能の利用状況とトークン使用量を日単位で集計します。チャット内容は含まれず、いつでもオフにできます。';
@@ -35861,7 +35860,7 @@ class L10nJa extends L10n {
   String get viewTipKeyboard => 'キーボード接続時：Ctrl+Enterで送信、Escを2回押して停止';
 
   @override
-  String get viewTipShareIn => 'ほかのアプリから文字や画像をDSH Goへ共有すると、すぐ新しいチャットを始められます';
+  String get viewTipShareIn => 'ほかのアプリから文字や画像を小鲸鱼へ共有すると、すぐ新しいチャットを始められます';
 
   @override
   String get viewTipShareSelect => 'チャット共有時は長押ししてなぞると、複数のメッセージをまとめて選べます';
@@ -36098,7 +36097,7 @@ class L10nJa extends L10n {
 
   @override
   String viewContinueHeader(String value) {
-    return '> 共有されたDSH Goチャット・$value\n';
+    return '> 共有された小鲸鱼チャット・$value\n';
   }
 
   @override
@@ -36152,7 +36151,7 @@ class L10nJa extends L10n {
 
   @override
   String viewShareLinkText(String first, String second) {
-    return '「$first」・DSH Goチャット\n$second';
+    return '「$first」・小鲸鱼チャット\n$second';
   }
 
   @override
@@ -36169,7 +36168,7 @@ class L10nJa extends L10n {
   }
 
   @override
-  String get viewShareFileHint => 'DSH Goで再生して続きを話せます';
+  String get viewShareFileHint => '小鲸鱼で再生して続きを話せます';
 
   @override
   String get viewShareWebHint => 'オフラインでもあらゆるブラウザで開けます';
@@ -38081,7 +38080,7 @@ class L10nJa extends L10n {
 
   @override
   String workshopMinApp(String version) {
-    return 'DSH Go $version以降が必要です。';
+    return '小鲸鱼 $version以降が必要です。';
   }
 
   @override

@@ -1419,8 +1419,8 @@
   "agentScanSourceEnv": "环境变量",
   "agentScanSourceNative": "官方安装",
   "agentScanOffPathTag": "不在 PATH 中",
-  "agentScanOffPathHint": "这个 CLI 在本机常见工具目录中找到，但不在当前终端的 PATH 中。DSH Go 可以直接调用它。",
-  "agentScanNeedsComponentHint": "已检测到本机 {name} CLI，补装运行组件后即可在 DSH Go 中使用。",
+  "agentScanOffPathHint": "这个 CLI 在本机常见工具目录中找到，但不在当前终端的 PATH 中。小鲸鱼 可以直接调用它。",
+  "agentScanNeedsComponentHint": "已检测到本机 {name} CLI，补装运行组件后即可在 小鲸鱼 中使用。",
   "@agentScanNeedsComponentHint": {
     "placeholders": {
       "name": {
@@ -6827,9 +6827,9 @@
     }
   },
   "computerSectionTitle": "电脑",
-  "computerSectionFooter": "装有 DSH Go 桌面版的电脑，扫它的配对二维码即可，不需要账号和 SSH。",
+  "computerSectionFooter": "装有 小鲸鱼 桌面版的电脑，扫它的配对二维码即可，不需要账号和 SSH。",
   "computerPairEntry": "扫一扫连接电脑",
-  "computerPairSubtitle": "扫描电脑上 DSH Go 显示的二维码，或粘贴它的配对链接",
+  "computerPairSubtitle": "扫描电脑上 小鲸鱼 显示的二维码，或粘贴它的配对链接",
   "computerPairAddress": "地址",
   "computerPairHint": "只配对你自己的电脑：这条链接让这台设备获得它的全部 Agent。",
   "computerPairErrNotLink": "这不是电脑的配对链接。",
@@ -6927,7 +6927,7 @@
   "desktopRenameComputer": "给这台电脑改名",
   "desktopComputerName": "电脑名",
   "desktopPairTitle": "连接手机",
-  "desktopPairHint": "用手机版 DSH Go 扫一扫",
+  "desktopPairHint": "用手机版 小鲸鱼 扫一扫",
   "desktopPairExpires": "{time} 后失效",
   "@desktopPairExpires": {
     "placeholders": {
@@ -6977,7 +6977,7 @@
   "desktopDshRunning": "在运行",
   "desktopDshFound": "已找到",
   "desktopNeedsPart": "还差一个运行组件",
-  "desktopWelcome": "欢迎使用 DSH Go",
+  "desktopWelcome": "欢迎使用 小鲸鱼",
   "desktopWelcomeText": "先看看这台电脑上有什么，再连上手机",
   "desktopStepComputer": "这台电脑",
   "desktopStepPhone": "手机",
@@ -7024,7 +7024,7 @@
   "desktopActivityTipSearch": "按 Ctrl+K 快速搜索历史对话",
   "desktopActivityTipShortcuts": "按 Ctrl+/ 查看全部快捷键",
   "desktopFirewallMissingTitle": "允许局域网访问",
-  "desktopFirewallMissingBody": "要让同一个 Wi-Fi 里的手机找到这台电脑，Windows 需要允许 DSH Go 主机接入专用网络，要你确认一次。",
+  "desktopFirewallMissingBody": "要让同一个 Wi-Fi 里的手机找到这台电脑，Windows 需要允许 小鲸鱼 主机接入专用网络，要你确认一次。",
   "desktopFirewallMissingAction": "允许通过防火墙",
   "desktopFirewallBlockedTitle": "Windows 防火墙正在阻止连接",
   "desktopFirewallBlockedBody": "Windows 里有一条阻止规则，同一个 Wi-Fi 里的手机暂时找不到这台电脑。确认后会自动换成专用网络放行规则。",
@@ -7086,7 +7086,7 @@
     }
   },
   "desktopPhoneStepsTitle": "三步完成配对",
-  "desktopPhoneStep1": "打开手机端 DSH Go，进入「设备」页",
+  "desktopPhoneStep1": "打开手机端 小鲸鱼，进入「设备」页",
   "desktopPhoneStep2": "点右上角扫码，对准左侧二维码",
   "desktopPhoneStep3": "同一局域网即扫即连；如需外出跨网，可在「设备」开启自建中继或 DSH Remote",
   "desktopFirewallAllowed": "已放行局域网入站连接",
@@ -7145,7 +7145,7 @@
   "desktopRemoteInvalidServer": "请输入有效的 https:// 服务器地址（仅本机或局域网允许 http://）",
   "desktopRemoteOAuthWaiting": "请在浏览器中完成授权登录…",
   "desktopRemotePairStart": "手机扫码配对",
-  "desktopRemotePairQrHint": "用手机版 DSH Go 扫一扫，输入手机上显示的 8 位验证码完成绑定",
+  "desktopRemotePairQrHint": "用手机版 小鲸鱼 扫一扫，输入手机上显示的 8 位验证码完成绑定",
   "desktopRemotePairClaimedBy": "已由「{name}」扫码",
   "@desktopRemotePairClaimedBy": {
     "placeholders": {
@@ -7179,7 +7179,7 @@
   "desktopWindowTrayPair": "配对手机",
   "desktopWindowTrayQuit": "退出",
   "desktopWindowTraySoftwareRender": "使用软件渲染重启",
-  "desktopWindowTrayTip": "DSH Go",
+  "desktopWindowTrayTip": "小鲸鱼",
   "desktopWindowTrayCheckUpdate": "检查更新",
   "automaticDiagnosticsRecover": "恢复本地记录",
   "automaticDiagnosticsRecoverHint": "仅恢复本机已有的分析记录，跳过旧故障，不会重新发起请求。",
@@ -16380,7 +16380,7 @@
       }
     }
   },
-  "rootAuthorizeRiskTitle": "把 Root 权限交给 DSH Go？",
+  "rootAuthorizeRiskTitle": "把 Root 权限交给 小鲸鱼？",
   "rootAuthorizeRiskBody": "Root 管理器会接着请求授权。授权后，已启用的 Root 插件能以 UID 0 读写系统文件、执行命令，每次仍按你设的方式确认。",
   "rootAuthorizeRiskAction": "允许 Root",
   "rootPolicyRiskTitle": "放宽 Root 请求的确认？",
