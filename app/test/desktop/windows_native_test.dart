@@ -266,7 +266,7 @@ void main() {
 
       final initCall = winCalls.firstWhere((c) => c.method == 'trayInit');
       final initArgs = initCall.arguments! as Map;
-      expect(initArgs['toolTip'], 'DSH Go');
+      expect(initArgs['toolTip'], '小鲸鱼');
       expect((initArgs['iconPath'] as String).endsWith(r'data\flutter_assets\desktop\app_icon.ico'), isTrue);
       final zhItems = (initArgs['items'] as List).cast<Map>();
       expect(zhItems.map((e) => e['label']).whereType<String>().toList(), ['打开', '配对手机', '检查更新', '使用软件渲染重启', '退出']);
