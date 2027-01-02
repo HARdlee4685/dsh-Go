@@ -260,7 +260,7 @@ void main() {
     );
   });
 
-  testWidgets('关于 DSH Go', (tester) async {
+  testWidgets('关于 小鲸鱼', (tester) async {
     await _check(
       tester,
       SettingsPageId.about,
