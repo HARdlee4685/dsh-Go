@@ -683,8 +683,8 @@ test('a hub that restarts resumes the conversation by its id and brings the resu
   assert.equal(await gen('user'), 1);
 });
 
-test('WebDSH that comes back after the host has the conversation opened again, and no other', async t => {
-  const dataRoot = await mkdtemp(join(tmpdir(), 'hive-later-')), disk = new Map(), prompts = [], asked = [];
+test('WebDSH that comes back after the host has the conversation opened again, and the ordinary one it wrote to, but no subagent', async t => {
+  const dataRoot = await mkdtemp(join(tmpdir(), 'hive-later-')), disk = new Map(), prompts = [];
   function open() {
     const callbacks = {}, agents = new Map(); let dispose;
     const load = id => {
@@ -697,7 +697,7 @@ test('WebDSH that comes back after the host has the conversation opened again, a
     const services = {
       loader: { await: async () => {} }, agents: { get: id => agents.get(id), list: () => [...agents.values()] },
       sessionController: {
-        resolveAgent: async id => { asked.push(id); return disk.has(id) ? { agent: agents.get(id) ?? load(id) } : { error: Object.assign(new Error('gone'), { code: 'session/not-found' }) }; },
+        resolveAgent: async id => { if (id === 'child') return { error: Object.assign(new Error('owned by subagent routing'), { code: 'session/agent-busy' }) }; return disk.has(id) ? { agent: agents.get(id) ?? load(id) } : { error: Object.assign(new Error('gone'), { code: 'session/not-found' }) }; },
         async prompt({ sessionId, requestId, content }) {
           const agent = agents.get(sessionId); prompts.push([sessionId, content[0].text]);
           agent.emit('turn/start'); agent.emit('user/message', { source: { kind: 'user', rpcId: requestId }, content }); agent.emit('turn/end', { reason: { kind: 'completed' } });
@@ -718,19 +718,20 @@ test('WebDSH that comes back after the host has the conversation opened again, a
   t.after(async () => { page.exit(); await hive.close(); await hub.dispose(); await rm(dataRoot, { recursive: true, force: true }); });
   await start(); page = open();
   await until(hive.driver.available);
-  disk.set('private', []);
+  disk.set('other', []);
+  disk.set('child', []);
   const agent = page.load('mine');
   await hive.driver.join('dsh/mine');
   await until(() => hub.peers.describe('dsh/mine'));
   await agent.invoke('peers_later', { when: { at: iso(Date.now() + 1500) }, message: 'look again' });
-  await agent.invoke('peers_later', { when: { at: iso(Date.now() + 1500) }, to: 'dsh/private', message: 'let me in' });
+  for (const to of ['dsh/other', 'dsh/child']) await agent.invoke('peers_later', { when: { at: iso(Date.now() + 1500) }, to, message: 'let me in' });
   page.exit(); await hive.close(); await hub.dispose();
 
   await start(); await pause(1700); // it is due while WebDSH is still away
   assert.equal(hub.peers.later.holds('dsh/mine'), true);
-  asked.length = 0; page = open();
+  page = open();
   await until(() => prompts.some(([, text]) => /^look again/.test(text)), 'the conversation to be woken');
-  await until(async () => JSON.parse(await readFile(join(dataRoot, 'hive', 'later.json'), 'utf8')).tasks.every(({ state }) => state === 'done' || state === 'failed'), 'both to be over');
-  assert.deepEqual([...new Set(prompts.map(([id]) => id))], ['mine']);
-  assert.equal(asked.includes('private'), false, 'naming a conversation does not open it');
+  await until(async () => JSON.parse(await readFile(join(dataRoot, 'hive', 'later.json'), 'utf8')).tasks.every(({ state }) => state === 'done' || state === 'failed'), 'all to be over');
+  assert.deepEqual([...new Set(prompts.map(([id]) => id))].sort(), ['mine', 'other']);
+  assert.equal(hub.peers.describe('dsh/child'), undefined);
 });

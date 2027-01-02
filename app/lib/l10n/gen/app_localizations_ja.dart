@@ -3535,6 +3535,15 @@ class L10nJa extends L10n {
   String get peersToolRead => 'チャットを読む';
 
   @override
+  String get peersToolFind => 'チャットを検索';
+
+  @override
+  String get peersToolPrivate => '非公開設定を変更';
+
+  @override
+  String get peersToolHive => 'ハイブのツールを開く';
+
+  @override
   String peersAsk(String agent) {
     return '$agent に質問';
   }

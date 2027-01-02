@@ -38,6 +38,9 @@ const noRoot = { skip: process.platform === 'win32' || process.getuid?.() === 0 
 
 // ── what used to be lost ─────────────────────────────────────────────────────
 
+/** Whether it is on disk which conversation has the seat: until then a restart gives it to a new one. */
+const seated = async host => (await readFile(join(host.dataRoot, 'hive', 'rooms.jsonl'), 'utf8')).includes(`"handle":"${[...host.saved.keys()][0]}"`);
+
 test('a question not delivered yet is delivered after the host that asked started again', async t => {
   const s = await pair(t);
   s.desk.cut();
@@ -195,16 +198,12 @@ test('left unanswered in a busy turn, and the host went away before it was broug
   assert.equal(times(desk, /a quick one/), 1, 'not done again');
 });
 
-/** Whether it is on disk which conversation has the seat. */
-const seated = async host => (await readFile(join(host.dataRoot, 'hive', 'rooms.jsonl'), 'utf8')).includes(`"handle":"${[...host.saved.keys()][0]}"`);
-
 test('a room message that was handed over and not confirmed comes once more, and says so, unless the record has it', async t => {
   for (const log of [[], [{ who: 'asked', text: 'x' }], 'it']) {
     const home = await host(t, 'claude', silent);
     home.holdTurns = true;
     const room = await home.rooms.open({ agents: ['claude'], cwd: home.dataRoot, text: 'build the thing' });
     await until(() => home.begin);
-    // Until that is kept a restart gives the seat to a new conversation.
     await until(() => seated(home), 'the seat to be kept');
     const again = await home.crash({ log: log === 'it' ? [{ id: 'its-own', who: 'asked', text: home.given }] : log });
     await again.rooms.say({ room, text: 'are you there?' });
@@ -793,6 +792,7 @@ test('a room message stays in doubt as long as it could not be written that it w
   home.holdTurns = true;
   const room = await home.rooms.open({ agents: ['claude'], cwd: home.dataRoot, text: 'build the thing' });
   await until(() => home.begin);
+  await until(() => seated(home), 'the seat to be kept');
   home = await home.crash();
   await mkdir(join(home.dataRoot, 'hive', 'state.json.new'));
   for (const text of ['are you there?', 'and now?']) {
@@ -820,6 +820,7 @@ test('a member gets another conversation while the record of the one before is l
   home.holdTurns = true;
   const room = await home.rooms.open({ agents: ['claude'], cwd: home.dataRoot, text: 'build the thing' });
   await until(() => home.begin);
+  await until(() => seated(home), 'the seat to be kept');
   const again = await home.crash(), other = await again.start(), gate = Promise.withResolvers();
   let looking = false;
   again.peers.post.had = () => { looking = true; return gate.promise; };
@@ -842,6 +843,18 @@ test('a host that crashed does nothing any more', async t => {
   await home.begin();
   assert.equal(played, 0);
   assert.equal(times(home, /go/), 0);
+});
+
+test('what became of a note is told days later too, when its host was away as it happened', async t => {
+  let deaf = true;
+  const s = await slow(t, { line: (from, body) => !(deaf && from === 'desk' && body.became) });
+  await s.ask('for later', { expect_reply: false, wake: true });
+  await until(() => shown(s.desk).some(({ state }) => state === 'taken'));
+  s.home.cut();
+  await s.clock.by(2 * DAY);
+  deaf = false;
+  const home = await s.again(s.home, 'home', ['claude']);
+  await until(() => shown(home).some(({ state }) => state === 'taken'), 'the sender to hear of it');
 });
 
 // ── the file ─────────────────────────────────────────────────────────────────

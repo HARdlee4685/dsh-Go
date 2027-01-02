@@ -29,7 +29,7 @@ export const PEER_TOOLS = [
         cancel: { type: 'string', description: 'Take back this ask of yours; nothing else is needed.' },
         mode: { type: 'string', enum: ['steer', 'queue', 'interrupt'], description: 'For one that is busy. steer (default): it sees this at its next step and keeps working. '
           + 'queue: after its turn. interrupt: what it runs is broken off; only when the person asked for that, with quote being the whole message in which they did.' },
-        quote: { type: 'string', description: "The person's own words this is about, copied exactly from this conversation." },
+        quote: { type: 'string', description: "The person's own words this is about, copied exactly from this conversation. From a private one, to contact somebody new: their whole last message, in which they ask for it; it is not passed on." },
         allow: { type: 'string', enum: ['look', 'change', 'publish'], description: 'The most it may do: read only, change files, or also commit, merge and publish.' },
         share: { type: 'boolean', description: 'Let it read this conversation for a week.' },
         files: { type: 'array', items: { type: 'string' }, description: 'Paths of up to 6 files to send along, also to another device and with reply_to.' },
@@ -42,14 +42,46 @@ export const PEER_TOOLS = [
     inputSchema: { type: 'object', properties: { seconds: { type: 'number', description: 'At most 150, the default.' } } },
   },
   {
-    name: 'read',
-    description: 'Read the last messages of another conversation, or of a room you are in, oldest first.',
+    name: 'find',
+    description: "Search the person's conversations, also closed ones, on all their connected devices, by words, folder or time. Use it when what they want was "
+      + 'worked out in another conversation; they need not name it. Look no further than the task needs, and tell them afterwards which you used and why.',
     inputSchema: {
       type: 'object',
       properties: {
-        from: { type: 'string', description: 'An address from peers, a room (room/…), a room task (room/…/t…), an ask whose answer came cut, or a conversation shared with you (share/…).' },
-        count: { type: 'number', description: 'Default 5. With 1 the message comes whole.' },
+        query: { type: 'string', description: 'Words that are all in it: title, folder or messages. Few and telling ones.' },
+        folder: { type: 'string', description: 'Part of the path it works in.' },
+        since: { type: 'string', description: 'Used since this date or time.' },
+        until: { type: 'string', description: 'Begun by this date or time.' },
+        device: { type: 'string', description: 'Only this device. Default: all.' },
+        more: { type: 'string', description: 'The next page, such as f2.' },
+        forget: { type: 'string', description: 'An address the person says was the wrong one: this conversation cannot use it any more. To close it to all agents, use private.' },
+      },
+    },
+  },
+  {
+    name: 'private',
+    description: 'Only when the person asks: close a conversation to other agents, so that none finds, reads or writes to it. Without `of`, this one.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        of: { type: 'string', description: 'The address of another conversation.' },
+        off: { type: 'boolean', description: 'true: open it again. Needs quote.' },
+        quote: { type: 'string', description: 'With off: the whole last message of the person, in which they ask for that.' },
+      },
+    },
+  },
+  {
+    name: 'read',
+    description: 'Read another conversation, open or found with find, or a room you are in: a few messages, oldest first. By default the last ones.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        from: { type: 'string', description: 'An address from peers or find, a room (room/…), a room task (room/…/t…), an ask whose answer came cut, or a conversation shared with you (share/…).' },
+        count: { type: 'number', description: 'Default 5. With 1 a long message is not cut short.' },
         before: { type: 'string', description: 'Only messages before this id.' },
+        at: { type: 'string', description: 'From this id on.' },
+        find: { type: 'string', description: 'Only messages with these words.' },
+        skip: { type: 'number', description: 'With count: 1, go on after this many characters.' },
       },
       required: ['from'],
     },

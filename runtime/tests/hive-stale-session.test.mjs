@@ -178,12 +178,11 @@ test('the list follows at once when a conversation closes or its WebDSH exits', 
   await until(async () => !/dsh\/two@/.test(await s.list()), 'the rest to leave with WebDSH, a seat too');
 });
 
-test('a conversation that was in the hive is opened again with what it did there; one that never was stays private', async t => {
+test('a conversation that was in the hive is opened again with what it did there; a subagent is not', async t => {
   const s = await two(t), { mac } = s;
   mac.page.create('mine');
-  mac.page.create('private').emit('assistant/message', { message: { content: [{ type: 'text', text: 'a secret' }] } });
   mac.page.create('child', 'subagent');
-  for (const id of ['private', 'child']) mac.page.close(id);
+  mac.page.close('child');
   await mac.hub.peers.join('dsh/mine');
   await until(() => s.listed().includes('dsh/mine'));
   await s.ask(s.at('dsh/mine'), 'first question');
@@ -193,11 +192,9 @@ test('a conversation that was in the hive is opened again with what it did there
   assert.match(JSON.stringify(await mac.hive.driver.read('dsh/mine')), /first question.*second question/);
 
   const prompts = mac.page.prompts.length;
-  mac.page.asked.length = 0;
-  for (const id of ['private', 'child', 'never']) {
+  for (const id of ['child', 'never']) {
     assert.match(await s.ask(s.at(`dsh/${id}`)), new RegExp(`there is no dsh/${id} any more; to start a new conversation, send to "${s.at('dsh')}"`));
   }
-  assert.deepEqual(mac.page.asked, [], 'DSH is not even asked to open them');
   assert.equal(mac.page.prompts.length, prompts);
 });
 
@@ -247,19 +244,30 @@ test('WebDSH gives nothing of a shared conversation without the position it was 
   for (const since of [undefined, null, '1', NaN]) await assert.rejects(mac.hive.driver.recall('dsh/private', since), /needs the position/);
 });
 
-test('DSH in the same process (a phone) goes on with its own peers, never with a subagent, the companion or a private chat', async () => {
+test('DSH in the same process (a phone) goes on with its own peers, and any ordinary chat, never with a subagent or the companion', async () => {
   const page = engine('/work'), rooms = { hasLocalSeat: () => false, forgetSession: async () => 0 };
   const { driver, use } = mountDshPeer(page.ctx, { getPeers: () => ({}), wanted: () => false, skips: agent => agent.session.header.origin === 'companion' });
   use({ rooms, later: { holds: key => key === 'dsh/owed' }, gone() {}, asking() {}, knows: () => false, rested() {} });
   page.create('mine');
   page.create('her', 'companion');
   page.create('child', 'subagent');
-  for (const id of ['private', 'owed']) page.disk.set(id, { history: [] });
+  for (const id of ['other', 'owed']) page.disk.set(id, { history: [] });
   for (const id of ['mine', 'her', 'child']) page.close(id);
-  for (const id of ['her', 'child', 'private']) assert.equal(await driver.resume(`dsh/${id}`), undefined, id);
-  assert.deepEqual(page.asked, []);
-  for (const id of ['mine', 'owed']) assert.equal(await driver.resume(`dsh/${id}`), `dsh/${id}`);
+  for (const id of ['her', 'child', 'never']) assert.equal(await driver.resume(`dsh/${id}`), undefined, id);
+  for (const id of ['mine', 'owed', 'other']) assert.equal(await driver.resume(`dsh/${id}`), `dsh/${id}`);
   page.close('mine');
   page.disk.delete('mine');
   assert.equal(await driver.resume('dsh/mine'), undefined);
+});
+
+test('WebDSH connects just as an agent writes to an ordinary conversation: it is asked again, not given up as gone', async t => {
+  const dataRoot = await mkdtemp(join(tmpdir(), 'hive-passing-')), hive = createWebHive(dataRoot);
+  const none = id => ({ id, descriptor: { label: id }, detect: async () => ({ installed: false }) });
+  const hub = new AgentHub({ dataRoot, peers: [hive.driver], load: async () => ({ claudeBackend: none('claude'), codexBackend: none('codex'), ACP_PRESETS: [], createAcpBackend: spec => none(`acp:${spec.key}`) }) });
+  t.after(async () => { await hive.close(); await hub.dispose(); await rm(dataRoot, { recursive: true, force: true }); });
+  await hive.start(hub);
+  // Away when the conversation is looked for, there when the agents are.
+  hive.driver.agents = async () => [{ id: 'dsh', label: 'DSH' }];
+  const failed = await hub.peers.ask({ from: 'dsh/one', to: 'dsh/other', text: 'later', root: { spent: 0 }, settled() {} }).then(() => undefined, error => error);
+  assert.equal(failed?.passing, true, failed?.message);
 });

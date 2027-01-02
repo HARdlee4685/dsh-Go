@@ -3535,6 +3535,15 @@ class L10nKo extends L10n {
   String get peersToolRead => '대화 보기';
 
   @override
+  String get peersToolFind => '대화 찾기';
+
+  @override
+  String get peersToolPrivate => '비공개 설정 변경';
+
+  @override
+  String get peersToolHive => '하이브 도구 열기';
+
+  @override
   String peersAsk(String agent) {
     return '$agent에게 질문';
   }

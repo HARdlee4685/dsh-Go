@@ -51,8 +51,16 @@ export async function apply(ctx, { dsh, log }) {
       const results = fresh.some(({ role }) => role === 'tool');
       await sleep(100, signal);
       const child = /CHILD (\d+)/.exec(talk.filter(({ role }) => role === 'user').map(textOf)[0] ?? '');
-      if (child) return yield* results ? say('child done') : bash(child[1], 'child-slept');
+      const has = name => tools.some(tool => (tool.name ?? tool.function?.name) === name);
+      if (child) return yield* results ? say(has('hive') ? 'child has hive' : 'child done') : bash(child[1], 'child-slept');
       if (results && /THINK/.test(talk.filter(({ role }) => role === 'user').map(textOf).join())) await sleep(2000, signal);
+      // By itself into the hive, and in the same turn a message that quotes the person.
+      const asker = talk.findLastIndex(({ role, content }) => role === 'user' && /USE HIVE/.test(textOf({ content })));
+      if (asker >= 0 && !/PEER|LIST/.test(told)) {
+        const steps = talk.slice(asker).filter(({ role }) => role === 'assistant').length;
+        if (steps === 0) return yield* has('hive') ? call('hive', {}) : say('no hive here');
+        if (steps === 1) return yield* has('peers_send') ? call('peers_send', { to: 'dsh-desktop/me', message: 'HELLO', quote: 'USE HIVE', expect_reply: false, wake: true }) : say('not in this turn');
+      }
       const peer = /PEER\[(.*?)\]/.exec(told), ask = /\b(a\d+)\b/.exec(told)?.[1];
       const send = tools.map(tool => tool.name ?? tool.function?.name).find(tool => /peers.*send$/.test(tool));
       if (peer) return yield* ask && send ? call(send, { reply_to: ask, message: `ANSWER[${peer[1]}]` }) : say(`ANSWER[${peer[1]}]`);
@@ -75,7 +83,7 @@ export async function apply(ctx, { dsh, log }) {
     if (!wanted) return;
     rmSync(asked);
     const requestId = `own-${Date.now()}`;
-    void controller.prompt({ requestId, sessionId: wanted.id, mode: 'queue', content: [{ type: 'text', text: wanted.text }] }, AbortSignal.timeout(10_000))
+    void Promise.resolve(wanted.id ?? Promise.resolve(controller.create({ cwd: wanted.cwd })).then(({ sessionId }) => sessionId)).then(sessionId => controller.prompt({ requestId, sessionId, mode: 'queue', content: [{ type: 'text', text: wanted.text }] }, AbortSignal.timeout(10_000)))
       .catch(error => appendFileSync(log, JSON.stringify({ at: Date.now(), failed: error.message }) + '\n'));
   }, 50);
   ctx.effect(() => () => clearInterval(look), 'fake-model');

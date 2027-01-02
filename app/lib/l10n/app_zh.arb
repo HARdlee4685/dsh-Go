@@ -2150,6 +2150,9 @@
   "peersToolSend": "发给别的 Agent",
   "peersToolWait": "等回复",
   "peersToolRead": "看对话",
+  "peersToolFind": "查找对话",
+  "peersToolPrivate": "设置私密",
+  "peersToolHive": "打开蜂巢工具",
   "peersAsk": "问 {agent}",
   "@peersAsk": {
     "placeholders": {

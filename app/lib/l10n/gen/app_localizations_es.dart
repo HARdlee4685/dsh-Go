@@ -3680,6 +3680,15 @@ class L10nEs extends L10n {
   String get peersToolRead => 'Leer conversación';
 
   @override
+  String get peersToolFind => 'Buscar conversaciones';
+
+  @override
+  String get peersToolPrivate => 'Cambiar privacidad';
+
+  @override
+  String get peersToolHive => 'Abrir herramientas de la colmena';
+
+  @override
   String peersAsk(String agent) {
     return 'Preguntar a $agent';
   }

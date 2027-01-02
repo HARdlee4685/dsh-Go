@@ -179,7 +179,7 @@ export class Post {
       // What it is asked for, when that is an ask itself: one not kept here is gone after a restart.
       within: ctx === root || ctx.state === undefined ? undefined : this.#of(ctx)?.id ?? '-',
       on: ctx !== root && ctx.state === undefined ? this.#onOf(ctx) : undefined,
-      fromCwd: this.#peers.describe(from)?.cwd, toLabel: this.#peers.describe(to)?.label, ...more,
+      fromCwd: this.#peers.own(from)?.cwd, toLabel: this.#peers.describe(to)?.label, ...more,
     };
   }
 
@@ -188,7 +188,7 @@ export class Post {
   /** `item` is about to wait for the session `key`. */
   put(key, item) {
     if (this.#disposed) return;
-    const { kind, ask } = item, toCwd = this.#peers.describe(key)?.cwd;
+    const { kind, ask } = item, toCwd = this.#peers.own(key)?.cwd;
     if (kind === 'reply') {
       const row = this.#of(ask);
       if (!row) return;
@@ -488,7 +488,7 @@ export class Post {
     if (this.#disposed || !this.#restored) return;
     for (const row of this.#mailTo(host)) this.#carry(row);
     for (const row of this.#rows.values()) {
-      if (row.origin?.host === host && (!row.over || (row.kind === 'note' && this.#clock.now() - row.over < SHOWN))) this.#report(row);
+      if (row.origin?.host === host && (!row.over || row.kind === 'note')) this.#report(row);
     }
   }
 

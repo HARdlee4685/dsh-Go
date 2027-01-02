@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { mountDshPeer } from './agents/dsh-peer.js';
+import { LEFT, OFFLINE, offerEntry, OLD_HOST, ordinary, turnStart } from './agents/hive-entry.js';
 import { createLink } from './web-hive-link.js';
 
 export const name = 'dsh-go-hive';
@@ -73,15 +74,20 @@ export function apply(ctx, config) {
     entering.set(key, tail);
     return run;
   };
-  /** In, with its tools; false if it was taken out after `times`. `since` unless it was in before. */
-  const enter = (key, times, since) => inTurn(key, async () => {
-    const agent = joined.has(key) ? undefined : await peer.join(key);
+  /** In, with its tools; false if it was taken out after `times`. `since` unless it was in before; `fits` as in peer.join. */
+  const enter = (key, times, since, fits) => inTurn(key, async () => {
+    const agent = joined.has(key) ? undefined : await peer.join(key, fits).catch(error => {
+      // Only words reach the host, and DSH may change its own.
+      throw error.code === 'session/writer-held' ? new Error('DSH conversation is open in another program') : error;
+    });
     if (taken.get(key) !== times) {
       if (agent) await peer.leave(key);
       return false;
     }
     if (agent) joined.set(key, left.get(key) ?? since?.(agent));
     left.delete(key);
+    // Closed meanwhile: the next time it is open it comes back.
+    if (agent && ctx.get('agents').get(agent.session.id) !== agent) reports.gone(key);
     return true;
   });
   /** One that was let in before is open again. */
@@ -100,6 +106,25 @@ export function apply(ctx, config) {
     snapshot();
   }
   ctx.on('agent/created', ({ agent }) => { void back(agent); });
+
+  /** By its own entry tool: as an invitation, but for who the person took out, also while it was coming in. */
+  async function enterItself(agent, args, signal) {
+    const key = keyOf(agent), times = taken.get(key);
+    if (!link) return OFFLINE;
+    try {
+      const { text, left: out } = await link.request('enter', [key, args], signal);
+      if (text !== undefined) return text;
+      if (out) return LEFT;
+    } catch (error) {
+      if (!link) return OFFLINE;
+      if (/^Unknown (DSH conversation|WebDSH event)$/.test(error.message)) return OLD_HOST;
+      throw error;
+    }
+    if (!await enter(key, times, ({ session }) => turnStart(session))) return LEFT;
+    snapshot();
+    return link ? link.request('entered', [key, joined.get(key), home()], signal) : OFFLINE;
+  }
+  offerEntry(ctx, { offers: () => true, enter: enterItself });
 
   /** What the host has kept; the answer names those that are no more. Nothing is opened for it. */
   async function rejoin(entries) {
@@ -126,13 +151,14 @@ export function apply(ctx, config) {
     if (op === 'rejoin') return rejoin(args[0]);
     let [key] = args;
     if (op === 'menu') return driver.menu();
-    if (op === 'open' || op === 'join') {
+    // `reach`: an agent wrote to it by its address, and nobody let it in before.
+    if (op === 'open' || op === 'join' || op === 'reach') {
       if (op === 'open' && args[2]) key = `${agentId}/${args[2]}`;
       const times = taken.get(key);
       if (op === 'open') key = await driver.open(...args);
       // An invitation shares future work, not the chat that preceded it.
-      if (!await enter(key, times, agent => agent.session.snapshotEvents().at(-1)?.seq ?? -1)) throw new Error('this conversation was taken out of the hive');
-      if (keeps) link?.notify('admitted', key, joined.get(key), home());
+      if (!await enter(key, times, agent => agent.session.snapshotEvents().at(-1)?.seq ?? -1, op === 'reach' ? agent => ordinary(ctx, agent) : undefined)) throw new Error('this conversation was taken out of the hive');
+      if (keeps) link?.notify('admitted', key, joined.get(key) ?? left.get(key), home());
       snapshot();
       return key;
     }
@@ -154,6 +180,7 @@ export function apply(ctx, config) {
       }
       return snapshot();
     }
+    if (op === 'typed') return driver.typed(key);
     if (!joined.has(key)) throw new Error('DSH conversation is not in the hive');
     if (op === 'read') return driver.read(key)?.filter(item => Number(item.id) > joined.get(key));
     if (op === 'deliver') {

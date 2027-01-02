@@ -240,6 +240,19 @@ export function createAgentCommands(hub, {
       await hub.peers.shares.stop(share.id);
       return {};
     },
+    // For the person in the App: no quote is needed. Private ones are listed here only, for no agent and no other device.
+    async 'session-private'(message) {
+      const key = str(message.key, 512), { private: on } = message;
+      if (!key || !/^[^/\s@]+\/[^/\s@]+$/.test(key)) throw bad('key is the address of a conversation on this host');
+      if (typeof on !== 'boolean') throw bad('private is true or false');
+      if (!hub.peers?.past) throw new AgentError('unsupported', 'this host keeps no private conversations');
+      await hub.peers.past.setPrivate(key, on).catch(error => { throw new AgentError(error.code ?? 'failed', error.message); });
+      return {};
+    },
+    async 'sessions-private'() {
+      if (!hub.peers?.past) throw new AgentError('unsupported', 'this host keeps no private conversations');
+      return hub.peers.past.privates();
+    },
     async 'room-earlier'(message) {
       return hub.rooms.earlier({ room: str(message.room, 64), epoch: message.epoch, before: message.before });
     },

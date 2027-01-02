@@ -51,7 +51,7 @@ export class Joined {
 
   #set(key, value) {
     const old = this.#file.values.get(key);
-    if (old && value !== old && old.since === value.since && old.left === value.left && old.home === value.home) return;
+    if (old && value !== old && this.#file.written(key) && old.since === value.since && old.left === value.left && old.home === value.home) return;
     this.#file.set(key, { ...value, at: Date.now() });
     const joined = [...this.#file.values].filter(([, { left }]) => !left);
     if (joined.length <= MOST) return;

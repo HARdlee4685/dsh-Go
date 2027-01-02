@@ -6,7 +6,8 @@ import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { missingPeerSession } from './agents/peers.js';
+import { aside, LEFT, welcome } from './agents/hive-entry.js';
+import { missingPeerSession, PeerError } from './agents/peers.js';
 import { acceptUpgrade } from './ws.js';
 import { createLink } from './web-hive-link.js';
 import { Joined } from './web-hive-joined.js';
@@ -18,6 +19,8 @@ const OLD = {
   dsh: "WebDSH runs a hive plugin older than this host; start WebDSH again",
   'dsh-desktop': "DSH Desktop runs a hive plugin older than this host; run `dsh-go-agents desktop-hive on` and start Desktop again",
 };
+const twinOf = key => (key.startsWith('dsh/') ? key.replace('dsh/', 'dsh-desktop/') : key.replace('dsh-desktop/', 'dsh/'));
+const HELD = 'session/writer-held';
 const secret = () => randomBytes(32).toString('base64url');
 
 export function createWebHive(dataRoot, { logger } = {}) {
@@ -32,16 +35,24 @@ export function createWebHive(dataRoot, { logger } = {}) {
   const delivering = new Map(); // message id -> whether it may still be submitted
   const lapsed = new Map(); // conversation -> why it is not in the hive any more
   const inviting = new Map(); // conversation -> the person's invitation under way
+  const reaching = new Map(); // conversation -> how many are opening it to write to it
   let hub, kept;
-  const out = key => kept.left(key) && !inviting.has(key);
+  /** WebDSH and Desktop show the same conversation under two addresses: out of one it is out of both, until the person lets it in.
+   * A list of before that may have only one of them out. */
+  const takenOut = key => kept.left(key) || (!kept.has(key) && kept.left(twinOf(key)));
+  const out = key => !inviting.has(key) && takenOut(key);
   const discoveryWindow = Promise.withResolvers();
 
   async function request(op, ...args) {
     const id = op === 'open' ? args[0] : args[0].split('/', 1)[0];
     const current = sources.get(id)?.link;
     if (!current) throw new Error(id + ' is offline');
-    if (!['open', 'join', 'leave', 'menu'].includes(op) && out(args[0])) throw new Error('this conversation is not in the hive');
-    return current.request(op, args, AbortSignal.timeout(65_000));
+    if (!['open', 'join', 'reach', 'leave', 'menu', 'typed'].includes(op) && out(args[0])) throw new Error('this conversation is not in the hive');
+    return current.request(op, args, AbortSignal.timeout(65_000)).catch(error => {
+      if (error.message !== 'DSH conversation is open in another program') throw error;
+      // With a code it is asked again later, not given up as gone.
+      throw Object.assign(new Error('this conversation is open in another program on that computer, so nothing can be sent into it now. It is not gone: try again once it is closed there'), { code: HELD });
+    });
   }
 
   const driver = {
@@ -60,52 +71,71 @@ export function createWebHive(dataRoot, { logger } = {}) {
       try {
         const joined = await request('join', key);
         if (!inviting.has(key)) throw new Error('this conversation was taken out of the hive');
-        kept.welcome(key);
+        for (const each of [key, twinOf(key)]) kept.welcome(each);
+        invited.add(key);
         return joined;
       } finally { if (inviting.get(key) === invitation) inviting.delete(key); }
     },
     /** The person takes it out of the hive. What others still wait for from it fails, and no agent can bring it back. */
     async leave(key) {
-      const id = key.split('/', 1)[0];
-      if (!kept.has(key) && !kept.left(key) && !sessions.has(key) && !inviting.has(key)) throw new Error('this conversation is not in the hive');
-      // Before its plugin is told: what is under way for it there must not count any more.
-      inviting.delete(key);
-      const saved = kept.leave(key);
-      invited.delete(key);
-      if (sessions.delete(key)) hub.peers.gone(key);
-      await Promise.all([
-        // At once, ahead of an invitation that follows. With DSH away, its plugin is told when it is back.
-        sources.has(id) && request('leave', key),
-        // The mark above keeps it out, also of a seat that could not be saved as given up.
-        hub.rooms.forgetSession(key).catch(error => logger?.warn?.(`hive: the seats of ${key} are not saved as given up (${error.message})`)),
-      ]);
-      if (!saved) {
+      const both = [key, twinOf(key)];
+      if (!both.some(each => kept.has(each) || kept.left(each) || [sessions, inviting, invited, reaching].some(those => those.has(each)))) throw new Error('this conversation is not in the hive');
+      // Before the plugins are told: what is under way for it there must not count any more.
+      for (const each of both) inviting.delete(each);
+      const saved = both.map(each => kept.leave(each));
+      for (const each of both) {
+        invited.delete(each);
+        if (sessions.delete(each)) hub.peers.gone(each);
+      }
+      await Promise.all(both.flatMap(each => {
+        const source = sources.get(each.split('/', 1)[0])?.source;
+        return [
+          // At once, ahead of an invitation that follows. With DSH away, its plugin is told when it is back. One too old
+          // to be told refuses, which matters only where the person took it out.
+          source && (each === key || source.joined) && request('leave', each),
+          // The mark above keeps it out, also of a seat that could not be saved as given up.
+          hub.rooms.forgetSession(each).catch(error => logger?.warn?.(`hive: the seats of ${each} are not saved as given up (${error.message})`)),
+        ];
+      }));
+      if (saved.includes(false)) {
         throw Object.assign(new Error('it is out of the hive for now, but that could not be saved: after a restart of this host it may be in again. Check the disk, then leave once more'), { code: 'not-saved' });
       }
     },
+    /** Whether the person took it out. */
+    left: out,
     /** Conversations that were in the hive and cannot be brought back, and why. */
     lapsed: () => [
       ...[...lapsed].map(([key, why]) => ({ key, label: labelOf(key), why })),
       ...[...sources].filter(([, { source }]) => !source.joined).flatMap(([id]) => kept.of(id)).filter(([key]) => !sessions.has(key))
         .map(([key]) => ({ key, label: labelOf(key), why: OLD[key.split('/', 1)[0]] })),
     ],
-    // Opened again and joined as it was. Only what was in the hive, has a seat in a room or is owed
-    // something it set for later (later.js) can be: `join` opens any conversation it is given, and the others are the person's own.
+    // An agent goes on with it by its address: opened, and in the hive as it was, or from now on if it never was. Any
+    // ordinary conversation of the person can be, but for one they took out; the private ones peers.js keeps back.
     async resume(key) {
-      if (kept.left(key)) return undefined;
-      if (!invited.has(key) && !kept.has(key) && !hub.rooms.hasLocalSeat(key) && !hub.peers.later?.holds(key) && !hub.peers.post?.holds(key)) return undefined;
+      if (takenOut(key)) return undefined;
+      const known = invited.has(key) || kept.has(key) || hub.rooms.hasLocalSeat(key) || hub.peers.later?.holds(key) || hub.peers.post?.holds(key);
+      if (!known) {
+        // Only away for now. Said here, as it may be back by the time peers.js looks who is there.
+        if (!sources.has(key.split('/', 1)[0])) throw Object.assign(new PeerError(`there is no ${key}; call peers to see who is here`), { passing: true });
+      }
+      reaching.set(key, (reaching.get(key) ?? 0) + 1);
       try {
-        const joined = await request('join', key);
-        return kept.left(key) ? undefined : joined;
+        const joined = await request(known ? 'join' : 'reach', key);
+        return takenOut(key) ? undefined : joined;
       } catch (error) {
-        if (kept.left(key)) return undefined;
+        if (takenOut(key) || error.message === 'DSH conversation is not available') return undefined;
+        if (error.message === 'DSH conversation is not in the hive') throw new Error(OLD[key.split('/', 1)[0]]);
+        if (error.code === HELD) return await elsewhere(key, error);
         if (!missingPeerSession(key, error)) throw error;
         await lost(key);
         return undefined;
+      } finally {
+        const others = reaching.get(key) - 1;
+        if (others > 0) reaching.set(key, others); else reaching.delete(key);
       }
     },
     async open(agent, cwd, id, options) {
-      if (id && kept.left(`${agent}/${id}`)) throw new Error(`session "${id}" not found`);
+      if (id && takenOut(`${agent}/${id}`)) throw new Error(`session "${id}" not found`);
       const defaults = id ? {} : await hub.peerDefaults.of(agent);
       return request('open', agent, cwd, id, { ...defaults, ...options });
     },
@@ -120,8 +150,26 @@ export function createWebHive(dataRoot, { logger } = {}) {
       } finally { delivering.delete(id); }
     },
   };
-  for (const op of ['read', 'recall', 'stop', 'answer', 'setMode', 'setModel', 'setEffort']) {
+  for (const op of ['read', 'typed', 'recall', 'stop', 'answer', 'setMode', 'setModel', 'setEffort']) {
     driver[op] = (...args) => request(op, ...args);
+  }
+
+  /** An agent wrote to one that the other app has open: it goes on there. */
+  async function elsewhere(key, held) {
+    const twin = twinOf(key);
+    if (takenOut(twin)) return undefined;
+    if (!sources.has(twin.split('/', 1)[0])) throw held;
+    // What waits for it waits at this address, and would be left behind.
+    if (hub.peers.post?.left(key).length > 0) {
+      throw Object.assign(new Error(`this conversation is open in ${labelOf(twin)} now, and earlier messages still wait for it here; send to "${twin}"`), { code: HELD });
+    }
+    try {
+      await request('reach', twin);
+    } catch (error) {
+      if (takenOut(twin) || error.message === 'DSH conversation is not available') return undefined;
+      throw held;
+    }
+    return takenOut(twin) ? undefined : twin;
   }
 
   async function lost(key) {
@@ -202,9 +250,21 @@ export function createWebHive(dataRoot, { logger } = {}) {
           else if (!out(key)) { kept.welcome(key); kept.add(key, tool, input); }
           return;
         }
+        // By its own entry tool (hive-entry.js): first whether it may, then, with its tools there, who is around.
+        if (op === 'enter' && key.startsWith(id + '/')) {
+          return aside(hub.peers, key, tool, signal).then(text => {
+            if (text === undefined && !out(key)) invited.add(key);
+            return { text, left: out(key) };
+          });
+        }
+        if (op === 'entered' && key.startsWith(id + '/') && out(key)) return LEFT;
         // It may say more before it learns that it is out.
         if (events.has(op) && key.startsWith(id + '/') && out(key)) return;
         if (!key.startsWith(id + '/') || !sessions.has(key)) throw new Error('Unknown DSH conversation');
+        if (op === 'entered') {
+          kept.add(key, tool, input);
+          return welcome(hub.peers, key, signal);
+        }
         if (op === 'wanted') return delivering.get(tool)?.() ?? false;
         if (op === 'call') return hub.peers.call(key, tool, input, signal);
         if (events.has(op)) return hub.peers[op](...args);

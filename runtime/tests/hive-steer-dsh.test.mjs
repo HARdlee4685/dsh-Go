@@ -83,7 +83,7 @@ async function webStage(t, { desktop = false } = {}) {
     async deliver(key, id, text) { me.got.push(text); setImmediate(() => { hub.peers.started(key); hub.peers.took(key, id); hub.peers.ended(key); }); return { accepted: true }; },
     stop() {},
   };
-  const hub = new AgentHub({ dataRoot, peers: [mine, hive.driver], load: async () => ({ ...vendor, ACP_PRESETS: [] }) });
+  const hub = new AgentHub({ dataRoot, past: { dir: join(root, 'private'), homes: () => ({ dsh: join(home, '.dsh'), claude: join(root, 'claude'), codex: join(root, 'codex') }) }, peers: [mine, hive.driver], load: async () => ({ ...vendor, ACP_PRESETS: [] }) });
   await hive.start(hub);
   const [{ insert: [plugin] }] = JSON.parse(readFileSync(hive.patch, 'utf8'));
   writeFileSync(patch, JSON.stringify([{ id: 'agent-default-model', config: { provider: 'fake', model: 'm' } },
@@ -99,8 +99,10 @@ async function webStage(t, { desktop = false } = {}) {
     await gone;
     clearTimeout(force);
   };
+  const others = [];
   t.after(async () => {
     await end();
+    await Promise.all(others.map(app => new Promise(resolve => { app.once('exit', resolve); app.kill('SIGKILL'); })));
     await hive.close(); await hub.dispose(); rmSync(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   });
   const agent = desktop ? 'dsh-desktop' : 'dsh';
@@ -113,8 +115,8 @@ async function webStage(t, { desktop = false } = {}) {
     fact: (what, check) => until(() => facts().find(check), what),
     async send(message, more = {}) {
       if (more.mode === 'interrupt') { me.asked.push('Stop it and ask at once.'); more = { ...more, quote: 'Stop it and ask at once.' }; }
-      await hub.peers.call('dsh-desktop/me', 'send', { to: key, message, ...more });
-      hub.peers.ended('dsh-desktop/me'); hub.peers.rested('dsh-desktop/me');
+      try { return await hub.peers.call('dsh-desktop/me', 'send', { to: key, message, ...more }); }
+      finally { hub.peers.ended('dsh-desktop/me'); hub.peers.rested('dsh-desktop/me'); }
     },
     answered: word => until(() => me.got.some(text => text.includes(`ANSWER[${word}]`)), `the answer ${word}`),
     idle: () => until(() => hub.peers.describe(key)?.busy === false, 'rest'),
@@ -125,8 +127,26 @@ async function webStage(t, { desktop = false } = {}) {
       web = boot();
       await until(() => hive.driver.available(), 'the plugin');
     },
+    /** The other app over the same DSH_HOME, as WebDSH and Desktop are; `plugged`: with the plugin of the hive. */
+    async another({ plugged = true } = {}) {
+      const place = join(root, 'another'), lines = join(place, 'log'), overlay = join(place, 'fake.yml'), id = desktop ? 'dsh' : 'dsh-desktop';
+      mkdirSync(place);
+      writeFileSync(lines, '');
+      writeFileSync(overlay, JSON.stringify([{ id: 'agent-default-model', config: { provider: 'fake', model: 'm' } },
+        { insert: [...(plugged ? [{ ...plugin, config: { ...plugin.config, desktop: !desktop } }] : []), { id: 'fake-model', name: fileURLToPath(new URL('./fixtures/dsh-fake-model.mjs', import.meta.url)), config: { dsh, log: lines } }] }]));
+      const app = spawn(dsh, ['web', '--patch', overlay, '--host', '127.0.0.1', '--port', '0', '--no-open'],
+        { cwd: join(root, 'work'), env: { ...process.env, HOME: home, DSH_HOME: join(home, '.dsh') }, stdio: 'ignore' });
+      others.push(app);
+      if (plugged) await until(async () => (await hive.driver.agents()).some(each => each.id === id), 'the other plugin');
+      return {
+        chat: text => writeFileSync(join(place, 'open'), JSON.stringify({ cwd: join(root, 'work'), text })),
+        facts: () => readFileSync(lines, 'utf8').split('\n').slice(0, -1).map(line => JSON.parse(line)),
+      };
+    },
     /** As the page of WebDSH does when the person opens a conversation and writes to it. */
     async type(text) { writeFileSync(join(root, 'open'), JSON.stringify({ id: key.split('/')[1], text })); },
+    /** The same in a new chat, which nobody let into the hive. */
+    async chat(text) { writeFileSync(join(root, 'open'), JSON.stringify({ cwd: join(root, 'work'), text })); },
     at: check => facts().findIndex(check),
   };
 }
@@ -383,4 +403,54 @@ test('WebDSH: after a restart a conversation is in the hive again once the perso
   await s.type('LIST PEERS');
   await until(() => s.facts().filter(({ said }) => said === 'no peers here').length === 2, 'still no such tool');
   assert.equal(s.row(), undefined);
+});
+
+for (const desktop of [false, true]) test(`${desktop ? 'Desktop' : 'WebDSH'}: a new chat gets into the hive by its entry and writes to another agent in the same turn`, options, async t => {
+  const s = await webStage(t, { desktop });
+  await s.chat('USE HIVE');
+  const { result } = await s.fact('the entry used', fact => fact.result?.includes('This conversation is in the hive now'));
+  const key = /You are (\S+?)[,.]/.exec(result)[1];
+  assert.notEqual(key, s.key);
+  await until(() => s.me.got.some(text => text.includes('HELLO') && text.includes('USE HIVE')), 'the message');
+  const facts = s.facts(), calls = facts.filter(({ call }) => call).map(({ call }) => call);
+  assert.deepEqual(calls, ['hive', 'peers_send'], JSON.stringify(facts));
+  const sent = facts.findIndex(({ call }) => call === 'peers_send');
+  assert.equal(facts.slice(0, sent).some(({ end }) => end), false, 'no turn ended in between');
+  await until(() => s.facts().some(({ end }) => end === 'completed'), 'the end');
+  assert.match(s.facts().filter(({ result: text }) => text).at(-1).result, /dsh-desktop\/me|Me/);
+});
+
+test('WebDSH: a chat that never was in the hive is found, written to and answers, also when it is closed', options, async t => {
+  const s = await webStage(t);
+  const words = ['kiwi orchard', 'plum orchard'], keys = [];
+  for (const text of words) await s.chat(text).then(() => s.fact(text, ({ heard }) => heard === text));
+  await until(() => s.facts().filter(({ end }) => end === 'completed').length === 2, 'both done');
+  for (const text of words) keys.push(/\bdsh\/[\w-]+/.exec(await until(async () => { const found = await s.hub.peers.call('dsh-desktop/me', 'find', { query: text }); return /\bdsh\/[\w-]+/.test(found) && found; }, text))[0]);
+  assert.equal(s.hub.peers.describe(keys[0]), undefined);
+  for (const [n, key] of keys.entries()) {
+    if (n === 1) await s.restart();
+    await s.send(`PEER[orchard${n}]`, { to: key });
+    await s.answered(`orchard${n}`);
+  }
+});
+
+for (const plugged of [true, false]) test(`WebDSH cannot open what ${plugged ? 'Desktop has open: it is written to there' : 'a program outside the hive has open: the sender hears so'}`, options, async t => {
+  const s = await webStage(t), other = await s.another({ plugged });
+  await until(() => { if (!other.facts().length) other.chat('kiwi orchard'); return other.facts().some(({ end }) => end === 'completed'); }, 'the chat there');
+  const found = await until(async () => { const text = await s.hub.peers.call('dsh-desktop/me', 'find', { query: 'kiwi orchard' }); return /\bdsh\/[\w-]+/.exec(text)?.[0]; }, 'it to be found');
+  const sent = s.send('PEER[there]', { to: found });
+  if (!plugged) return assert.rejects(sent, /open in another program/);
+  assert.match(await sent, new RegExp(found.replace('dsh/', 'dsh-desktop/')));
+  await s.answered('there');
+  assert.ok(other.facts().some(({ heard }) => /PEER\[there\]/.test(heard)));
+  assert.equal(s.facts().some(({ heard }) => /PEER\[there\]/.test(heard)), false);
+});
+
+test('ACP: it has the tools over MCP, and no entry', options, async t => {
+  const s = await stage(t);
+  await opened(s);
+  await s.prompt('USE HIVE');
+  await s.fact('no entry', ({ said }) => said === 'no hive here');
+  await s.send('PEER[acp]');
+  await s.answered('acp');
 });

@@ -74,6 +74,9 @@ import { hostOwned } from './host-owned.js';
 import { readInstructionFile, writeInstructionFile } from './instruction-files.js';
 import { agyWorkspace, dshStoreHome, normalizeCatalogRows } from './catalog-filter.js';
 import { dshPreview } from './dsh-history.js';
+import { Past } from './past.js';
+import { pastHomes, PastLogs } from './past-logs.js';
+import { PrivateMarks } from './past-private.js';
 import { newId } from '../hive/feed.js';
 import { Node } from '../hive/node.js';
 
@@ -262,6 +265,7 @@ export class AgentHub {
   #reaper;
   #oldLines; // what is left of it then
   #dshLines; // to the DSH it runs over ACP (dsh-line.js); undefined once this DSH turned out not to take one
+  #lineless = 0; // starts in a row that only worked without one
   #load;
   #gatewayFactory;
   #gatewayModule;
@@ -302,7 +306,7 @@ export class AgentHub {
    * `mcpLenders`: optional per-session MCP lenders with lifecycle hooks (`lend(cwd, mcpKey)` -> `{ servers, bind?, onTurnStart?, onTurnEnd?, onCancel?, end? }`).
    * `peers`: its sessions may talk to each other, and to those of these further drivers (peers.js).
    */
-  constructor({ dataRoot, logger, appVersion, maxLive, idleMs, installTimeoutMs, menuTimeoutMs, load, gatewayFactory, mcpServers, mcpLenders, onSessionEvent, peers, cliEnv, wslScanner } = {}) {
+  constructor({ dataRoot, logger, appVersion, maxLive, idleMs, installTimeoutMs, menuTimeoutMs, load, gatewayFactory, mcpServers, mcpLenders, onSessionEvent, peers, cliEnv, wslScanner, past } = {}) {
     // Android sets RUNTIME_ROOT; iOS and OHOS share the native library launcher.
     // An observer's platform cannot identify this host.
     this.#phone = Boolean(process.env.DSH_GO_RUNTIME_ROOT?.trim() || process.env.DSH_GO_OHOS_NATIVE_LIBRARY_DIR?.trim());
@@ -348,6 +352,9 @@ export class AgentHub {
         card: new DeviceCard({ phone: this.#phone, env: () => (this.#cliEnv.lastResolvedAt ? this.#cliEnv.cachedEnv() : undefined) }) });
       this.#peers.folder = path => this.#folder(path);
       this.#peers.shares = new PeerShares(dataRoot);
+      // A phone has one host, and its home folder may not be writable.
+      this.#peers.past = new Past({ peers: this.#peers, dataRoot, logger, logs: new PastLogs(past?.homes ?? (() => pastHomes(this.#cliEnvDelta()))),
+        marks: new PrivateMarks(past?.dir ?? (this.#phone ? join(dataRoot, 'private') : undefined)) });
       // Before Neighbours: what it hears may already bring files.
       this.#peers.files = new PeerFiles({ node: this.node, dataRoot, logger });
       void this.#peers.files.clean().catch(error => logger?.warn?.(`handoff: ${error.message}`));
@@ -1684,12 +1691,15 @@ export class AgentHub {
     try {
       const { session } = await launching.run(line, () => this.#launch(backend, target, host, {}));
       const key = `${backend.id}/${session.ref.sessionId}`;
+      this.#lineless = 0;
       return { line, session: withLine(session, line, (id, reason, unknown) => this.#peers?.dropped(key, id, reason, unknown)) };
     } catch (error) {
       line.end();
       if (line.used) throw error;
       const launched = await this.#launch(backend, target, host, {});
       this.#logger?.warn?.(`agents: DSH starts only without the hive's plugin (${cleanAgentDiagnostic(error?.message ?? error)})`);
+      // Once may have been for any reason.
+      if (++this.#lineless < 2) return launched;
       this.#dshLines = undefined;
       this.#oldLines = lines;
       return launched;
@@ -2512,6 +2522,7 @@ export class AgentHub {
     await Promise.all([this.#dshLines?.close(), this.#oldLines?.close()]);
     await this.#peers?.files.dispose();
     await this.#peers?.shares.pending;
+    this.#peers?.past.close();
     await laterStopped;
     await this.#peers?.rooms.dispose();
     for (const uploads of this.#uncleanedUploads) this.#disposeUploads(uploads);
