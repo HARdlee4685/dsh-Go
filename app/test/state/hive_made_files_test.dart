@@ -77,6 +77,18 @@ class _Watch extends HiveWatch {
   }
 }
 
+/// Real file work finishes on the event loop; a fixed number of turns is not
+/// enough on a slow CI runner, so wait until the Host was actually asked.
+Future<void> askedAtLeast(int count, _Watch watch) async {
+  final deadline = DateTime.now().add(const Duration(seconds: 15));
+  while (watch.asked.length < count) {
+    if (DateTime.now().isAfter(deadline)) {
+      fail('the Host was asked ${watch.asked.length} of $count reads within 15 s');
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+  }
+}
+
 class _Channel extends FilesChannel {
   final saved = <(String, List<int>)>[];
 
@@ -476,7 +488,7 @@ void main() {
     final origin = open(['a.md']);
     final gate = watch.gate = Completer<void>();
     final older = origin.files.materialize('s', origin.artifact);
-    await pumpEventQueue();
+    await askedAtLeast(1, watch);
     watch.gate = null;
     final newer = <File>[];
     for (final (i, text) in ['two', 'three'].indexed) {
@@ -506,7 +518,7 @@ void main() {
     watch.asked.clear();
     final gate = watch.gate = Completer<void>();
     final check = origin.refresh();
-    await pumpEventQueue();
+    await askedAtLeast(7, watch);
     watch.gate = Completer<void>();
     gate.complete();
     await pumpEventQueue();
@@ -525,7 +537,7 @@ void main() {
     final read = open(['a.bin']);
     watch.gate = Completer();
     final reading = expectLater(fetch(read), throwsA(isA<DshClosedException>()));
-    await pumpEventQueue();
+    await askedAtLeast(1, watch);
     read.close();
     watch.gate!.complete();
     await reading;
@@ -536,7 +548,7 @@ void main() {
     watch.gate = Completer();
     final joined = fetch(saved);
     final saving = saved.files.saveToDownloads(saved.sessionId, saved.artifact);
-    await pumpEventQueue();
+    await askedAtLeast(2, watch);
     saved.close();
     watch.gate!.complete();
     expect(await saving, 'Download/DSH-Go/b.bin');
