@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../l10n/l10n.dart';
 import '../../../state/hive_state.dart';
 import '../../common/expand_reveal.dart';
+import '../../common/smooth_size.dart';
 import '../../common/text_shimmer.dart';
 import '../../hive/hive_bits.dart' show HiveMark;
 import '../../hive/hive_map.dart' show HiveTint;
@@ -20,6 +21,7 @@ import '../chat_rows.dart';
 import '../empty_actions.dart' show quietCardRim;
 import '../render/markdown_body.dart';
 import '../tool_view.dart';
+import 'peer_with.dart';
 import 'stream_row.dart';
 
 /// What people call the agent at [address].
@@ -34,6 +36,7 @@ String peerName(String address) {
     'acp:qwen' => 'Qwen',
     'acp:opencode' => 'OpenCode',
     'acp:pi' => 'Pi',
+    'acp:minimax' => 'MiniMax Code',
     final other => other.startsWith('acp:') ? other.substring(4) : other,
   };
 }
@@ -343,7 +346,10 @@ class _PeerBubbleState extends State<_PeerBubble> {
     );
     final quiet = entry.kind == PeerEntryKind.noAnswer || entry.emptyReply;
     final muted = theme.textTheme.labelMedium?.copyWith(color: colors.textTertiary);
-    final role = _roleLabel(l10n, roomTitle);
+    final role = [
+      _roleLabel(l10n, roomTitle),
+      if (entry.allow case final allow?) peerAllowLabel(l10n, allow),
+    ].where((each) => each.isNotEmpty).join(' · ');
 
     return Semantics(
       container: true,
@@ -360,22 +366,35 @@ class _PeerBubbleState extends State<_PeerBubble> {
               children: [
                 SizedBox(
                   height: widget.goesOn ? 22 : 28,
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          if (!widget.goesOn)
-                            TextSpan(
-                              text: identity.name,
-                              style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
-                            ),
-                          if (role.isNotEmpty) TextSpan(text: widget.goesOn ? role : '  $role', style: muted),
-                        ],
+                  child: Row(
+                    children: [
+                      Flexible(
+                        child: Text.rich(
+                          TextSpan(
+                            children: [
+                              if (!widget.goesOn)
+                                TextSpan(
+                                  text: identity.name,
+                                  style: theme.textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
+                                ),
+                              if (role.isNotEmpty) TextSpan(text: widget.goesOn ? role : '  $role', style: muted),
+                            ],
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                      if (entry.share != null)
+                        Tooltip(
+                          message: l10n.peersShared,
+                          triggerMode: TooltipTriggerMode.tap,
+                          child: Padding(
+                            // The small words beside it sit under the line's middle.
+                            padding: const EdgeInsets.fromLTRB(6, 6, 6, 4),
+                            child: Icon(AppIcons.conversations, size: 14, color: colors.textTertiary),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
                 if (quiet) ...[
@@ -416,16 +435,19 @@ class _PeerBubbleState extends State<_PeerBubble> {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: _long ? () => setState(() => _open = !_open) : null,
-        child: AnimatedSize(
+        child: SmoothSize(
           duration: AppMotion.of(context, AppMotion.standard),
           curve: AppMotion.std,
           alignment: Alignment.topLeft,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 10, 14, 11),
+            // A file's line has room of its own around it, to be tapped.
+            padding: EdgeInsets.fromLTRB(14, 10, 14, entry.files.isEmpty ? 11 : 5),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                if (entry.own case final own?)
+                  Padding(padding: const EdgeInsets.only(bottom: 10), child: PeerOwnWords(own)),
                 if (_question case final question?)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 8),
@@ -473,29 +495,8 @@ class _PeerBubbleState extends State<_PeerBubble> {
                     MarkdownBody(text: bodyText, selectable: false),
                 if (entry.files.isNotEmpty)
                   Padding(
-                    padding: EdgeInsets.only(top: bodyText.isNotEmpty ? 8 : 0),
-                    child: Wrap(
-                      spacing: 10,
-                      runSpacing: 4,
-                      children: [
-                        for (final file in entry.files)
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(file.isImage ? AppIcons.image : AppIcons.file, size: 14, color: colors.textTertiary),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  file.name,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-                                ),
-                              ),
-                            ],
-                          ),
-                      ],
-                    ),
+                    padding: EdgeInsets.only(top: bodyText.isNotEmpty ? 2 : 0),
+                    child: PeerFiles(entry.files),
                   ),
                 if (entry.fullLength case final length? when !folded)
                   Padding(
@@ -820,8 +821,13 @@ class _PeerTalkState extends ConsumerState<PeerTalk> {
     final l10n = context.l10n;
     final hive = _watchHive(ref, widget.hive);
     final row = widget.row;
-    final before = row.earlier.isEmpty ? const <PeerLine>[] : peerTalkOf(row.earlier);
-    final lines = peerTalkOf(row.tools, before: before);
+    // Only a reply or a live wait needs the previous exchanges.
+    late final before = peerTalkOf(row.earlier);
+    Iterable<PeerLine> history() sync* {
+      yield* before;
+    }
+
+    final lines = peerTalkOf(row.tools, before: history());
     String nameFor(String address, [String label = '']) => _resolveIdentity(
       address: address,
       label: label,
@@ -840,13 +846,25 @@ class _PeerTalkState extends ConsumerState<PeerTalk> {
     if (others.isEmpty) others.addAll({for (final address in awaited) peerBackendOf(address): nameFor(address)});
     String together(Iterable<String> names) => names.toSet().join(l10n.botsNameSeparator);
     final open = _chosen ?? row.live;
-    final last = switch (lines.lastOrNull) {
+    final last = switch (open ? null : lines.lastOrNull) {
       final line? => l10n.peersSays(
         nameFor(line.mine ? widget.self : line.message.address, line.mine ? '' : line.message.label),
         PeerEntry.fromPeerMessage(line.message).headline,
       ),
       null => '',
     };
+    final heading = TextShimmer(
+      awaited.isNotEmpty
+          ? l10n.peersWaiting(together(awaited.map(nameFor)))
+          : others.isNotEmpty
+          ? l10n.peersTalk(together(others.values))
+          : l10n.peersToolWait,
+      style: StreamRow.label(context),
+      active: row.live,
+      exclusive: true,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -860,23 +878,14 @@ class _PeerTalkState extends ConsumerState<PeerTalk> {
               children: [
                 _Marks(ids: [widget.self, ...others.keys]),
                 const SizedBox(width: StreamRow.gap),
-                TextShimmer(
-                  awaited.isNotEmpty
-                      ? l10n.peersWaiting(together(awaited.map(nameFor)))
-                      : others.isNotEmpty
-                      ? l10n.peersTalk(together(others.values))
-                      : l10n.peersToolWait,
-                  style: StreamRow.label(context),
-                  active: row.live,
-                  exclusive: true,
-                ),
-                if (last.isNotEmpty && !open) ...[
+                if (last.isNotEmpty) ...[
+                  Flexible(child: heading),
                   const StreamDot(),
                   Expanded(
                     child: Text(last, maxLines: 1, overflow: TextOverflow.ellipsis, style: StreamRow.detail(context)),
                   ),
                 ] else
-                  const Spacer(),
+                  Expanded(child: heading),
                 const SizedBox(width: 8),
                 StreamChevron(open: open),
               ],
@@ -885,24 +894,27 @@ class _PeerTalkState extends ConsumerState<PeerTalk> {
         ),
         ExpandReveal(
           open: open,
-          child: Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (index, line) in lines.indexed)
-                  if (index > 0 && _speaker(lines[index - 1]) == _speaker(line)) ...[
-                    const SizedBox(height: 6),
-                    _bubble(line, hive, goesOn: true),
-                  ] else ...[
-                    if (index > 0) const SizedBox(height: 12),
-                    _bubble(line, hive),
+          // A folded exchange needs only the preview, not one parsed entry per bubble.
+          child: Builder(
+            builder: (_) => Padding(
+              padding: const EdgeInsets.only(top: 8, bottom: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (index, line) in lines.indexed)
+                    if (index > 0 && _speaker(lines[index - 1]) == _speaker(line)) ...[
+                      const SizedBox(height: 6),
+                      _bubble(line, hive, goesOn: true),
+                    ] else ...[
+                      if (index > 0) const SizedBox(height: 12),
+                      _bubble(line, hive),
+                    ],
+                  for (final (index, address) in awaited.indexed) ...[
+                    if (index > 0 || lines.isNotEmpty) const SizedBox(height: 12),
+                    _Typing(address: address),
                   ],
-                for (final (index, address) in awaited.indexed) ...[
-                  if (index > 0 || lines.isNotEmpty) const SizedBox(height: 12),
-                  _Typing(address: address),
                 ],
-              ],
+              ),
             ),
           ),
         ),

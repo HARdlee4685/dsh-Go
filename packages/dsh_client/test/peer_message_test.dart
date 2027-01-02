@@ -57,6 +57,14 @@ void main() {
     expect((message.text, message.length), ('Two problems.\nFirst…', 18000));
   });
 
+  test('an answer cut by another host says how long it is, not how the agent reads the rest', () {
+    final message = PeerMessage.parse(
+      'Codex (codex/1@k3f9a) answered a1:\n\nTwo problems.\n\n'
+      '… (cut; read(from: "a1") gets all 18000 characters from the other host while available)',
+    ).single;
+    expect((message.text, message.length), ('Two problems.', 18000));
+  });
+
   test('lead-in glue lines between multi-part wait/aside messages do not leak into earlier bodies', () {
     final parsed = PeerMessage.parse(
       'Meanwhile, for a1, which you had put aside:\n\n'
@@ -452,6 +460,53 @@ void main() {
       tool('peers_wait', '3', 'A note from DSH (dsh/s1):\ntwo'),
     ]);
     expect([for (final line in lines) line.message.text], ['which branch?', 'one', 'two']);
+  });
+
+  test('#1058 repeated waits deduplicate within the current exchange and replies use the first incoming ID', () {
+    const prior = 'a4 from First (pair/1), another agent working for the same person:\n\nprior';
+    const current = 'a4 from Second (pair/2), another agent working for the same person:\n\ncurrent';
+    const answer = 'Third (pair/3) answered a4:\n\ndone';
+    final before = peerTalkOf([
+      tool('peers_send', '{"to":"pair/0","message":"mine"}', 'a4 is with Start (pair/0).'),
+      tool('peers_wait', '0', prior),
+    ]);
+    final lines = peerTalkOf([
+      tool('peers_wait', '1', current),
+      tool('peers_wait', '2', answer),
+      tool('peers_wait', '3', current),
+      tool('peers_wait', '4', answer),
+      tool('peers_send', '{"reply_to":"a4","message":"yes"}'),
+      tool('peers_wait', '5', 'a5 from Later (pair/5), another agent working for the same person:\n\nnew'),
+      tool('peers_send', '{"reply_to":"a5","message":"ok"}'),
+    ], before: before);
+    expect(talk(lines), [
+      ['ask', 'pair/2', 'a4', 'current'],
+      ['answer', 'pair/3', 'a4', 'done'],
+      ['mine', 'answer', 'pair/1', 'a4', 'yes'],
+      ['ask', 'pair/5', 'a5', 'new'],
+      ['mine', 'answer', 'pair/5', 'a5', 'ok'],
+    ]);
+    expect(lines[2].message.label, 'First');
+  });
+
+  test('#1058 the first reply reads the prefix once, independent of the number of replies', () {
+    var reads = 0;
+    Iterable<PeerLine> earlier() sync* {
+      reads++;
+      yield* peerTalkOf([
+        tool('peers_wait', '0', 'a7 from First (pair/7), another agent working for the same person:\n\nprior'),
+      ]);
+    }
+
+    final before = earlier();
+    peerTalkOf([tool('peers_send', '{"message":"hello"}')], before: before);
+    expect(reads, 0);
+    final lines = peerTalkOf([
+      for (var i = 0; i < 250; i++) tool('peers_send', '{"message":"$i","reply_to":"a7"}'),
+    ], before: before);
+    expect(reads, 1);
+    expect(lines, hasLength(250));
+    expect(lines.every((line) => line.message.address == 'pair/7'), isTrue);
   });
 
   test('an answer names whom it went to, also when the ask came before this turn', () {

@@ -18,7 +18,7 @@
 // 不能各有主题），所以只铺页面底色；Android 13+ 由原生把下一次启动的启动主题换成所选图标
 // 自己的（launch/LaunchThemes.kt），那时系统画的就是它。没有图标时，App 在动画开头把图标淡入。
 //
-// 没有原生侧（测试、其他平台）或这次不是冷启动：没有启动画面，RootGate 照旧。
+// 桌面端没有原生启动窗口，只在用户启用了自定义图片时显示 Flutter 启动画面。
 
 import 'dart:async';
 import 'dart:ui' as ui;
@@ -28,6 +28,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../desktop/platform.dart';
 import 'custom_launch.dart';
 import 'launch_media.dart';
 import 'startup_trace.dart';
@@ -46,6 +47,17 @@ class LaunchSnapshot {
     this.systemIcon = true,
     this.motionAfterReady = false,
   });
+
+  /// The page and wordmark alone, for previews and desktop without a native splash.
+  LaunchSnapshot.flutter(double dpr)
+    : this(
+        sdk: 35,
+        systemSplash: false,
+        iconPx: (160 * dpr).round(),
+        background: LaunchColors.mistTop,
+        backgroundBottom: LaunchColors.mistBottom,
+        dark: false,
+      );
 
   /// Android API level.
   final int sdk;
@@ -227,7 +239,7 @@ class LaunchController extends ChangeNotifier {
   /// (a system that doesn't hand it over has already taken it away itself).
   final Duration handOverWait;
 
-  /// Talks to the native side (false: a preview inside the app).
+  /// Talks to the native side (false: desktop or a preview inside the app).
   final bool native;
 
   /// Whether the default launch screen plays its animation (false: static icon).
@@ -248,6 +260,7 @@ class LaunchController extends ChangeNotifier {
   bool _skipped = false;
   LaunchMedia? _media;
   bool _mediaFailed = false;
+  bool _mediaShowing = false;
 
   /// The custom launch screen's picture, once it can be shown; null before (or without).
   LaunchMedia? get media => _media;
@@ -281,23 +294,33 @@ class LaunchController extends ChangeNotifier {
   /// main(): [begin] took too long and the app has gone on without it. An answer that still comes
   /// is ignored: the launch screen would lie over a page that has already said it's ready, and
   /// nothing would ever take it away.
-  static void giveUp() => _gaveUp = true;
+  static void giveUp() {
+    _gaveUp = true;
+    // Android keeps the launch window until the Flutter overlay hands it back.
+    if (defaultTargetPlatform == TargetPlatform.android) unawaited(const LaunchChannel().done());
+  }
 
   @visibleForTesting
   static void resetGaveUp() => _gaveUp = false;
 
   /// main(): asks the native side what the launch window shows. Null when there's no launch
-  /// screen this time (no native side, a warm start).
+  /// screen this time (a warm start, or desktop with no custom picture).
   static Future<LaunchController?> begin({LaunchChannel channel = const LaunchChannel(), Size? screen}) async {
     try {
+      if (!await CustomLaunch.playOnStartup()) {
+        if (!isDesktop) unawaited(channel.done());
+        return null;
+      }
       final customFuture = CustomLaunch.load().catchError((Object _) => null);
       unawaited(customFuture);
-      final snapshot = await LaunchSnapshot.fromMap(await channel.begin());
-      if (snapshot == null) return null;
+      final desktop = isDesktop;
+      final snapshot = desktop ? null : await LaunchSnapshot.fromMap(await channel.begin());
+      if (!desktop && snapshot == null) return null;
       final stored = await customFuture;
       final custom = stored != null && stored.on ? stored : null;
+      if (desktop && (custom == null || custom.kind == LaunchMediaKind.video)) return null;
       if (_gaveUp) {
-        snapshot.icon?.dispose();
+        snapshot?.icon?.dispose();
         return null;
       }
       var motionEnabled = true;
@@ -308,12 +331,14 @@ class LaunchController extends ChangeNotifier {
         // Defaults to the animation when preferences are unavailable.
       }
       final controller = LaunchController(
-        snapshot: snapshot,
+        snapshot:
+            snapshot ?? LaunchSnapshot.flutter(ui.PlatformDispatcher.instance.views.firstOrNull?.devicePixelRatio ?? 1),
         custom: custom,
         channel: channel,
+        native: !desktop,
         motionEnabled: motionEnabled,
       );
-      channel.listen(controller.handOver);
+      if (!desktop) channel.listen(controller.handOver);
       if (custom != null) unawaited(controller.openMedia(screen ?? _screen()));
       active.value = controller;
       return controller;
@@ -325,7 +350,8 @@ class LaunchController extends ChangeNotifier {
 
   static Size _screen() {
     final views = ui.PlatformDispatcher.instance.views;
-    return views.isEmpty ? const Size(1080, 2400) : views.first.physicalSize;
+    final size = views.firstOrNull?.physicalSize;
+    return size == null || size.isEmpty ? const Size(1080, 2400) : size;
   }
 
   /// Opens the custom launch screen's picture ([screen] in physical pixels), off the first frame.
@@ -339,19 +365,30 @@ class LaunchController extends ChangeNotifier {
     }
     if (media == null) {
       _mediaFailed = true;
+      notifyListeners();
     } else {
-      _media = media;
+      useMedia(media);
     }
-    notifyListeners();
     // Unreadable: the default motion's rules from now on.
     _leaveIfDone();
   }
 
-  /// Sets the custom picture directly (tests: no file to open).
+  /// An animation already has its first frame, which can outlast the startup watch.
+  /// A video opens on its poster, so wait for the first texture frame.
   @visibleForTesting
   void useMedia(LaunchMedia media) {
     _media = media;
+    if (native && defaultTargetPlatform == TargetPlatform.iOS) {
+      _mediaShowing = custom?.kind == LaunchMediaKind.animation;
+      if (custom?.kind == LaunchMediaKind.video) media.addListener(_mediaFrame);
+    }
     notifyListeners();
+  }
+
+  void _mediaFrame() {
+    _media?.removeListener(_mediaFrame);
+    _mediaShowing = true;
+    _leaveIfDone();
   }
 
   /// The overlay's first frame is out.
@@ -360,6 +397,7 @@ class LaunchController extends ChangeNotifier {
     _firstFrame = true;
     if (native) unawaited(channel.mark('firstFrame'));
     if (snapshot.motionAfterReady) {
+      if (_ready) return _play();
       _handOverTimer = Timer(readyCap, _play);
       return;
     }
@@ -373,7 +411,8 @@ class LaunchController extends ChangeNotifier {
   Future<void> handOver(Rect? icon, {bool removed = false}) async {
     if (_handingOver || _phase == LaunchPhase.gone) return;
     _handingOver = true;
-    _handOverTimer?.cancel();
+    // A cancelled native fade can lose its end callback. Keep the original
+    // deadline until _play takes over, including while awaiting reveal().
     if (removed) return _play();
     if (_phase == LaunchPhase.cover) {
       _measured = icon;
@@ -463,7 +502,12 @@ class LaunchController extends ChangeNotifier {
   }
 
   void _leaveIfDone() {
-    if (_phase != LaunchPhase.playing || !_ready || holds) return;
+    if (_phase != LaunchPhase.playing || !_ready) return;
+    if (holds) {
+      // A working custom intro can legitimately outlast the iOS startup watch.
+      if (_mediaShowing) StartupTrace.finished();
+      return;
+    }
     _phase = LaunchPhase.leaving;
     notifyListeners();
   }

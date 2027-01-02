@@ -4,32 +4,41 @@
 //   DSH_TEST_FONT_DIR=<fonts> DSH_HIVE_GALLERY_OUT=<folder> \
 //     flutter test --no-pub test/hive/hive_gallery_dump_test.dart
 
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:dsh_app/desktop/platform.dart' show debugDesktop;
 import 'package:dsh_app/state/agent_backend_state.dart' show agentNewChatCwdProvider;
 import 'package:dsh_app/state/agent_known_state.dart';
+import 'package:dsh_app/state/hive_model_menu.dart';
 import 'package:dsh_app/state/hive_state.dart';
 import 'package:dsh_app/state/hive_talk_style.dart';
+import 'package:dsh_app/state/models_state.dart' show currentModelCatalogProvider;
 import 'package:dsh_app/ui/chat/dock/dock_stack.dart';
 import 'package:dsh_app/ui/common/side_insets.dart';
 import 'package:dsh_app/ui/hive/hive_bits.dart';
 import 'package:dsh_app/ui/hive/hive_map.dart';
 import 'package:dsh_app/ui/hive/hive_page.dart';
 import 'package:dsh_app/ui/hive/hive_recipient.dart';
+import 'package:dsh_app/ui/hive/hive_rooms.dart' show HiveNewRoomRow;
 import 'package:dsh_app/ui/hive/hive_timeline.dart';
+import 'package:dsh_app/ui/hive/room_header.dart';
 import 'package:dsh_app/ui/hive/room_page.dart';
 import 'package:dsh_app/ui/hive/room_talk.dart';
 import 'package:dsh_app/ui/hive/second_look_sheet.dart';
 import 'package:dsh_app/ui/theme/app_icons.dart';
+import 'package:dsh_client/dsh_client.dart' show DshRemoteException;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../chat/support/harness.dart';
+import 'hive_menu_fake.dart';
 import 'hive_sample.dart';
 
 final _out = Platform.environment['DSH_HIVE_GALLERY_OUT'];
@@ -72,6 +81,7 @@ void main() {
         double scale = 1,
         bool still = false,
         HiveTalkStyle? style,
+        Future<HiveModelMenu?> Function(HiveMenuTarget target, int asked)? menus,
       }) => RepaintBoundary(
         key: key,
         child: ProviderScope(
@@ -84,6 +94,8 @@ void main() {
             hiveClockProvider.overrideWithValue(() => hiveNow),
             if (style != null) hiveTalkStyleProvider.overrideWithBuild((ref, notifier) => style),
             agentNewChatCwdProvider.overrideWithValue('/work/dsh-app'),
+            currentModelCatalogProvider.overrideWithValue(testCatalog),
+            fakeHiveMenus(menus ?? (target, _) async => target.agent == 'codex' ? codexMenu : manyModels),
           ],
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
@@ -125,17 +137,21 @@ void main() {
         double scale = 1,
         bool still = false,
         HiveTalkStyle? style,
+        bool desk = false,
+        Future<HiveModelMenu?> Function(HiveMenuTarget target, int asked)? menus,
         Future<void> Function(WidgetTester tester)? act,
       }) {
         testWidgets('$name ${brightness.name}', (tester) async {
           usePhoneView(tester);
+          debugDesktop = desk;
+          addTearDown(() => debugDesktop = false);
           // Shades as they are, not as the solid shapes tests put in their place.
           debugDisableShadows = false;
           tester.view.physicalSize = size * 2;
           mockClipboard(tester);
           final key = GlobalKey();
           await tester.pumpWidget(
-            app(home, key, quiet: quiet, sources: sources, scale: scale, still: still, style: style),
+            app(home, key, quiet: quiet, sources: sources, scale: scale, still: still, style: style, menus: menus),
           );
           await ready(tester);
           await act?.call(tester);
@@ -374,7 +390,7 @@ void main() {
         crop: page,
         at: const [0, 48, 96, 160, 240, 340, 460, 700],
         across: 8,
-        act: (tester) => tester.tap(find.text('登录重构')),
+        act: (tester) => tester.tap(find.descendant(of: find.byType(RoomHeader), matching: find.text('登录重构'))),
       );
       // Both ways the talk may be set, over the same rooms.
       for (final style in HiveTalkStyle.values) {
@@ -661,6 +677,99 @@ void main() {
         },
       );
       shot('12-wide-hive', const HivePage(), size: const Size(1180, 760));
+      for (final (name, size, scale) in [
+        ('', const Size(390, 844), 1.0),
+        ('-360', const Size(360, 740), 1.0),
+        ('-large', const Size(360, 740), 1.3),
+        ('-wide', const Size(1180, 760), 1.0),
+      ]) {
+        Future<void> see(WidgetTester tester) async {
+          if (name == '-wide') return;
+          final page = tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+          // Not built yet where the page is short.
+          while (find.text('稍后').evaluate().isEmpty) {
+            page.jumpTo(page.pixels + 120);
+            await tester.pump();
+          }
+          page.jumpTo(page.pixels + tester.getRect(find.text('稍后')).top - 250);
+          await run(tester, 900);
+        }
+
+        Future<void> device(WidgetTester tester) async {
+          await tester.tap(find.text('书房电脑').first);
+          await run(tester, 900);
+        }
+
+        List<HiveSource> sample() => hiveSampleWith(hiveSample(), card: hiveSampleCard, later: hiveSampleLaters);
+        shot('15-later$name', const HivePage(), sources: sample, size: size, scale: scale, act: see);
+        shot(
+          '15-later-one$name',
+          const HivePage(),
+          sources: () => hiveSampleWith(hiveSample(), later: [hiveSampleLaters.first]),
+          size: size,
+          scale: scale,
+          act: see,
+        );
+        shot(
+          '15-later-all$name',
+          const HivePage(),
+          sources: sample,
+          size: size,
+          scale: scale,
+          act: (tester) async {
+            await see(tester);
+            final more = find.byKey(const ValueKey('hive-later-more'));
+            await tester.ensureVisible(more);
+            await tester.tap(more);
+            await run(tester, 900);
+            final long = find.textContaining('把安装包传到').first;
+            await tester.ensureVisible(long);
+            await tester.tap(long);
+            await run(tester, 900);
+            if (name != '-wide') await see(tester);
+          },
+        );
+        shot(
+          '15-later-past$name',
+          const HivePage(),
+          sources: sample,
+          size: size,
+          scale: scale,
+          act: (tester) async {
+            final bar = tester.getRect(find.byType(HiveTimeline));
+            final drag = await tester.startGesture(Offset(bar.left + 200, bar.bottom - 20));
+            await drag.moveTo(Offset(bar.left + 190, bar.bottom - 20));
+            await drag.moveTo(Offset(bar.left + 180, bar.bottom - 20));
+            await run(tester, 600);
+            await see(tester);
+            await drag.cancel();
+          },
+        );
+        shot('15-card$name', const HivePage(), sources: sample, size: size, scale: scale, act: device);
+        shot(
+          '15-card-open$name',
+          const HivePage(),
+          sources: sample,
+          size: size,
+          scale: scale,
+          act: (tester) async {
+            await device(tester);
+            await tester.tap(find.byKey(const ValueKey('hive-device-spec')));
+            await run(tester, 900);
+          },
+        );
+        shot(
+          '15-card-long$name',
+          const HivePage(),
+          sources: () => hiveSampleWith(hiveSampleOf(const [1, 7], long: true), card: hiveSampleCard),
+          size: size,
+          scale: scale,
+          act: (tester) async {
+            await tester.tap(find.textContaining('书房电脑').first);
+            await run(tester, 900);
+          },
+        );
+      }
       shot('12-wide-room', const RoomPage(room: 'r1'), size: const Size(1180, 760));
       shot(
         '12-wide-talk',
@@ -751,6 +860,113 @@ void main() {
           await tester.tap(find.bySemanticsLabel(RegExp('^Codex 更多')).last);
           await run(tester, 400);
           await tester.tap(find.byIcon(AppIcons.configure).last);
+          await run(tester, 900);
+        },
+      );
+      Future<void> open(WidgetTester tester, {String? model, bool setUp = false, bool desk = false}) async {
+        await tester.tap(desk ? find.byType(HiveNewRoomRow) : find.byTooltip('拉一个群'));
+        await run(tester, 900);
+        final key = find.byKey(const ValueKey('new-room-model-pc/codex'));
+        await tester.ensureVisible(key);
+        if (model != null || !setUp) {
+          await tester.tap(key);
+          await run(tester, 900);
+        }
+        if (model != null) {
+          await tester.tap(find.byKey(ValueKey('member-config-model-$model')));
+          await run(tester, 900);
+        }
+        if (!setUp) return;
+        await tester.tap(find.bySemanticsLabel(RegExp('^Codex 更多')).last);
+        await run(tester, 400);
+        await tester.tap(find.byIcon(AppIcons.configure).last);
+        await run(tester, 900);
+      }
+
+      for (final (name, size, scale) in [
+        ('', const Size(390, 844), 1.0),
+        ('-360', const Size(360, 740), 1.0),
+        ('-large', const Size(390, 844), 1.6),
+        ('-wide', const Size(1280, 800), 1.0),
+      ]) {
+        shot(
+          '14-member$name',
+          const HivePage(),
+          size: size,
+          scale: scale,
+          desk: name == '-wide',
+          act: (tester) => open(tester, model: 'gpt-5.4', setUp: true, desk: name == '-wide'),
+        );
+        shot(
+          '14-models-many$name',
+          const HivePage(),
+          size: size,
+          scale: scale,
+          desk: name == '-wide',
+          menus: (_, _) async => manyModels,
+          act: (tester) async {
+            await open(tester, desk: name == '-wide');
+            await tester.enterText(find.byType(TextField).last, 'glm-4.7');
+            await run(tester, 300);
+            await tester.tap(find.text('GLM-4.7').last);
+            await run(tester, 900);
+            await tester.tap(find.byKey(const ValueKey('new-room-model-pc/codex')));
+            await run(tester, 900);
+          },
+        );
+      }
+      shot(
+        '7-new-wide',
+        const HivePage(),
+        size: const Size(1280, 800),
+        desk: true,
+        act: (tester) async {
+          await tester.tap(find.byType(HiveNewRoomRow));
+          await run(tester, 900);
+        },
+      );
+      shot('14-models-few', const HivePage(), act: open);
+      shot(
+        '14-models-keyboard',
+        const HivePage(),
+        size: const Size(1280, 800),
+        desk: true,
+        act: (tester) async {
+          await open(tester, desk: true);
+          for (var i = 0; i < 3; i++) {
+            await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+            await run(tester, 300);
+          }
+        },
+      );
+      shot('14-models-loading', const HivePage(), menus: (_, _) => Completer<HiveModelMenu?>().future, act: open);
+      shot(
+        '14-models-failed',
+        const HivePage(),
+        menus: (_, _) async => throw const DshRemoteException('agent-backends/model-list-failed', ''),
+        act: open,
+      );
+      shot('14-models-old', const HivePage(), menus: (_, _) async => null, act: open);
+      shot(
+        '14-member-more',
+        const HivePage(),
+        act: (tester) async {
+          await open(tester, setUp: true);
+          await tester.tap(find.byKey(const ValueKey('member-config-more')));
+          await run(tester, 900);
+          await tester.drag(find.byKey(const ValueKey('member-config-more')), const Offset(0, -400));
+          await run(tester, 900);
+        },
+      );
+      shot(
+        '14-add',
+        const HivePage(),
+        act: (tester) async {
+          await tester.tap(find.byTooltip('拉一个群'));
+          await run(tester, 900);
+          final add = find.byKey(const ValueKey('new-room-add-member'));
+          await tester.ensureVisible(add);
+          await tester.tap(add);
           await run(tester, 900);
         },
       );

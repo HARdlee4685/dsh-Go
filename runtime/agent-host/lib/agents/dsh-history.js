@@ -1,9 +1,8 @@
 // DSH's ACP list omits metadata and session/resume does not replay the conversation.
 // Only read the requested session directories. Never use client-supplied ids as paths.
 import { createReadStream } from 'node:fs';
-import { readdir, stat } from 'node:fs/promises';
+import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { pipeline } from 'node:stream';
 import { StringDecoder } from 'node:string_decoder';
 import * as zlib from 'node:zlib';
 
@@ -35,8 +34,10 @@ function message({ type, data: d, seq }) {
       return { type: 'turn.end', turn: d.turn, reason: d.reason ?? { kind: 'completed' } };
     case 'user/message': {
       if (d.source?.kind && d.source.kind !== 'user') break;
-      const text = textOf(d.content);
-      if (text.trim()) return { type: 'user.message', id: d.id ?? `dsh:${seq}`, text, source: 'user' };
+      const text = textOf(d.content), asked = d.source?.rpcId;
+      // Clients tell by this id that an agent wrote it (the bridge's dsh-ask.js).
+      const id = typeof asked === 'string' && asked.startsWith('agent-ask-') ? asked : d.id ?? `dsh:${seq}`;
+      if (text.trim()) return { type: 'user.message', id, text, source: 'user' };
       break;
     }
     case 'assistant/message': {
@@ -54,11 +55,42 @@ function message({ type, data: d, seq }) {
   }
 }
 
+// Node 22/24 may stop at the first frame in a write. Feed the unconsumed
+// suffix to a fresh decoder, keeping both the file and UTF-8 stream open.
+async function* decompress(raw) {
+  const input = raw.iterator({ destroyOnReturn: false });
+  try {
+    let { value: chunk } = await input.next();
+    while (chunk) {
+      const decoder = zlib.createZstdDecompress();
+      const feed = async () => {
+        while (chunk) {
+          const start = decoder.bytesWritten;
+          await new Promise(resolve => decoder.write(chunk, resolve));
+          if (decoder.destroyed) return;
+          const used = decoder.bytesWritten - start;
+          if (used < chunk.length) {
+            chunk = chunk.subarray(used);
+            break;
+          }
+          ({ value: chunk } = await input.next());
+        }
+        decoder.end();
+      };
+      const feeding = feed().catch(error => decoder.destroy(error));
+      yield* decoder;
+      await feeding;
+    }
+  } finally {
+    raw.destroy();
+  }
+}
+
 /** Not readline inside a pipeline: when its reader stops early or throws, that fails again where nobody can catch it. */
 async function* linesOf(file, compressed) {
   const raw = createReadStream(file);
   // Whatever goes wrong comes out of the loop below; stopping it closes both.
-  const source = compressed ? pipeline(raw, zlib.createZstdDecompress(), () => {}) : raw;
+  const source = compressed ? decompress(raw) : raw;
   const decoder = new StringDecoder('utf8');
   let rest = '';
   for await (const chunk of source) {
