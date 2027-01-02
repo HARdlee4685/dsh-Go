@@ -478,22 +478,10 @@ Future<Uint8List> shortcutBitmap(ui.Image picture, Rect crop, Color fill) async 
   return _shortcutPng(recorder.endRecording());
 }
 
-Future<Uint8List> _launcherBitmap(AppIcon icon) async {
+Future<Uint8List> _launcherBitmap(AppIcon icon) {
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder)..scale(IconShortcutSheet.output / 108);
   AppIconArt.of(icon).paint(canvas);
-  // 小鲸鱼 mascot over the plain launcher layer, the same art the app icon shows.
-  final data = await rootBundle.load('assets/brand/mascot.png');
-  final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
-  final image = (await codec.getNextFrame()).image;
-  const side = 108 * 0.72;
-  canvas.drawImageRect(
-    image,
-    Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
-    const Rect.fromLTWH((108 - side) / 2, (108 - side) / 2, side, side),
-    Paint()..filterQuality = FilterQuality.none,
-  );
-  image.dispose();
   return _shortcutPng(recorder.endRecording());
 }
 

@@ -80,7 +80,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
-      expect(tester.getBottomLeft(find.text('关于 DSH Go')).dy, lessThan(2480 - 24));
+      expect(tester.getBottomLeft(find.text('关于 小鲸鱼')).dy, lessThan(2480 - 24));
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/settings_hub_full_$mode.png'));
     });
   }

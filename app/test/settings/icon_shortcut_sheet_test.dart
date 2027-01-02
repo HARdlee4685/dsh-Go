@@ -322,8 +322,9 @@ void main() {
       expect(channel.pins.single.$1, '深度助手');
       expect(channel.target, isNull);
       final pixel = (await tester.runAsync(() => _pixel(channel.pins.single.$2, 12, 12)))!;
-      expect(pixel.$1, lessThan(50));
-      expect(pixel.$3, lessThan(60));
+      // 小鲸鱼 ships flat white launcher layers.
+      expect(pixel.$1, 255);
+      expect(pixel.$3, 255);
       expect(pixel.$4, 255);
     });
 

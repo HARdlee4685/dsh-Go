@@ -600,7 +600,7 @@ void main() {
       find.descendant(of: poster, matching: find.text('${date.year} 年 ${date.month} 月 ${date.day} 日到期')),
       findsOneWidget,
     );
-    expect(find.descendant(of: poster, matching: find.text('DSH Go · 扫码打开')), findsOneWidget);
+    expect(find.descendant(of: poster, matching: find.text('小鲸鱼 · 扫码打开')), findsOneWidget);
     expect(find.descendant(of: poster, matching: find.byType(ShareActionBar)), findsNothing);
     await _key(tester, 'share-qr-save');
     expect(saves.single['mime'], 'image/png');
