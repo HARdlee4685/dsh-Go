@@ -6571,6 +6571,24 @@ abstract class L10n {
   /// **'看对话'**
   String get peersToolRead;
 
+  /// No description provided for @peersToolFind.
+  ///
+  /// In zh, this message translates to:
+  /// **'查找对话'**
+  String get peersToolFind;
+
+  /// No description provided for @peersToolPrivate.
+  ///
+  /// In zh, this message translates to:
+  /// **'设置私密'**
+  String get peersToolPrivate;
+
+  /// No description provided for @peersToolHive.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开蜂巢工具'**
+  String get peersToolHive;
+
   /// No description provided for @peersAsk.
   ///
   /// In zh, this message translates to:

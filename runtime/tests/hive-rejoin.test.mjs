@@ -1,7 +1,7 @@
 // A conversation that was let into the hive is in it again after WebDSH, this host or both started again, once the
 // person opens it. The real loopback protocol and plugin; DSH is a stand-in whose conversations outlive it.
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -31,7 +31,13 @@ function dsh(dataRoot, saved, { desktop = false, broken, late, gates = {}, home 
       session: { id, header: { cwd: dataRoot }, snapshotEvents: () => events }, status: 'idle', tools, notes: [],
       inbox: { nextStep: [], nextTurn: [], remove() {} }, steer() {}, cancel() {}, wake() {},
       inject(message) { agent.notes.push(message.content[0].text); },
-      ctx: { plugin: plugin => { if (broken) throw new Error(broken); plugin.apply({ tools: { register: tool => tools.set(tool.name, tool) } }); if (late) tools.clear(); return { await: async () => { if (late) throw new Error(late); }, dispose: async () => { await gates.dispose; tools.clear(); } }; } },
+      ctx: { plugin: plugin => {
+        if (plugin.name === 'dsh-go-hive-entry') return; // hive-entry.test.mjs
+        if (broken) throw new Error(broken);
+        plugin.apply({ tools: { register: tool => tools.set(tool.name, tool) } });
+        if (late) tools.clear();
+        return { await: async () => { await gates.tools; if (late) throw new Error(late); }, dispose: async () => { await gates.dispose; tools.clear(); } };
+      } },
       say(text) { const event = { seq: events.length + 1, type: 'user/message', data: { source: { kind: 'user' }, content: [{ type: 'text', text }] } }; events.push(event); fire('session/event', agent.session, event); },
       call: (name, args = {}) => tools.get(name).execute(args, { agent }),
     };
@@ -207,6 +213,8 @@ test('one that was deleted is told of, and is off the list', async t => {
   assert.match(row.why, /deleted/);
   await host.close();
   const next = await s.host();
+  await assert.rejects(next.driver.resume('dsh/one'), { passing: true }, 'nobody knows while DSH is away');
+  await s.dsh(next);
   assert.equal(await next.driver.resume('dsh/one'), undefined);
 });
 
@@ -465,6 +473,33 @@ test('taken out and invited right after: the invitation counts', async t => {
   await leaving;
   await inHive(host);
   assert.match(await app.open('one').call('peers'), /You are dsh\/one/);
+});
+
+test('closed while its tools are being added again: opened once more it has them', async t => {
+  const { s, host, app } = await joined(t);
+  await app.close(); await gone(host);
+  const held = Promise.withResolvers(), gates = { tools: held.promise };
+  const again = await s.dsh(host, { gates });
+  await delay(100);
+  const first = again.open('one');
+  await until(() => first.tools.has('peers'), 'its tools to be on their way');
+  again.agents.delete('one'); again.fire('agent/disposed', { agent: first });
+  held.resolve();
+  await delay(100);
+  const second = again.open('one');
+  await inHive(host);
+  assert.match(await second.call('peers'), /You are dsh\/one/);
+});
+
+test('one that could not be written is written when it is told again', { skip: process.getuid?.() === 0 }, async t => {
+  const dataRoot = await mkdtemp(join(tmpdir(), 'hive-rejoin-')), dir = join(dataRoot, 'hive'), file = join(dir, 'joined.jsonl');
+  t.after(() => rm(dataRoot, { recursive: true, force: true }));
+  await mkdir(dir, { recursive: true }); await writeFile(file, ''); await chmod(file, 0o400); await chmod(dir, 0o500);
+  const list = new Joined(dataRoot);
+  list.add('dsh/one', 5, 'home-a');
+  await chmod(dir, 0o700); await chmod(file, 0o600);
+  list.add('dsh/one', 5);
+  assert.equal(new Joined(dataRoot).has('dsh/one'), true);
 });
 
 test('a list that could not be read: a leave is not called saved', async t => {

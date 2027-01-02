@@ -27,6 +27,7 @@ import { homedir, hostname } from 'node:os';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { before, RoomLog } from '../hive/room.js';
 import { AgentError } from './errors.js';
+import { pastError } from './past.js';
 import { missingPeerSession, PeerError, STILL, unbounded } from './peers.js';
 import { followRoom, RoomStreams } from './room-sync.js';
 import { renderBoard, taskReport } from './room-view.js';
@@ -1123,7 +1124,7 @@ export class Rooms {
       if (room.log.deleted) continue;
       for (const seat of room.seats.values()) {
         const key = seat.key ?? seat.handle;
-        if (seat.node !== this.#self || !key) continue;
+        if (seat.node !== this.#self || !key || this.#peers.past?.hidden(key)) continue;
         const previous = seats.get(key);
         if (previous) {
           const active = this.#peers.activeRoom(key);
@@ -1149,7 +1150,7 @@ export class Rooms {
     if (this.#node.links.size > 0) this.card?.refresh(() => this.look());
     // A phone knows itself as localhost, which tells the others nothing. A Mac adds its `.local`.
     const host = hostname().trim().replace(/\.local$/i, '');
-    const here = { id: this.#self, features: { receipts: 1, seatSession: 1, bodies: 1, roomSync: 1, boardArchive: 1, menus: 1, later: 1, with: 1, modes: 1, wakes: 1, ...(this.#peers.post?.kept ? { post: 1 } : {}) }, name: !host || /^localhost\b/i.test(host) ? `device ${this.#self}` : host, ...(this.#phone ? { phone: true } : {}), files: FILE_LIMITS, ...(this.card?.value ? { card: this.card.value } : {}), agents, sessions: [...sessions.map(session => ({ ...session, ...seatOf(session.key) })), ...asleep] }, text = JSON.stringify(here);
+    const here = { id: this.#self, features: { receipts: 1, seatSession: 1, bodies: 1, roomSync: 1, boardArchive: 1, menus: 1, later: 1, with: 1, modes: 1, wakes: 1, ...(this.#peers.post?.kept ? { post: 1 } : {}), ...(this.#peers.past ? { find: 1 } : {}) }, name: !host || /^localhost\b/i.test(host) ? `device ${this.#self}` : host, ...(this.#phone ? { phone: true } : {}), files: FILE_LIMITS, ...(this.card?.value ? { card: this.card.value } : {}), agents, sessions: [...sessions.map(session => ({ ...session, ...seatOf(session.key) })), ...asleep] }, text = JSON.stringify(here);
     // Who falls silent says nothing that would make anybody look.
     clearTimeout(this.#again);
     if (sessions.some(({ busy }) => busy)) (this.#again = setTimeout(() => this.look(), STILL / 3)).unref?.();
@@ -1456,9 +1457,11 @@ export class Rooms {
         const unavailable = () => { throw new PeerError(`the selected conversation ${selected} is no longer available`); };
         const live = selected && this.#peers.describe(selected);
         const asleep = selected && !live && this.asleep().find(each => each.key === selected);
-        if (selected && (live ? live.agent !== seat.agent : !asleep || !selected.startsWith(`${seat.agent}/`))) unavailable();
+        // One the person only had for themselves until now: private ones cannot be had.
+        const saved = selected && !live && !asleep ? await this.#peers.past?.about(selected).catch(() => undefined) : undefined;
+        if (selected && (live ? live.agent !== seat.agent : (!asleep && !saved) || !selected.startsWith(`${seat.agent}/`))) unavailable();
         const seatCwd = seat.cwd ? folderOf(seat.cwd) : undefined;
-        const cwd = await Promise.resolve(seat.at ?? live?.cwd ?? asleep?.cwd ?? seatCwd ?? this.#peers.folder?.(room.log.about?.cwd) ?? room.log.about?.cwd);
+        const cwd = await Promise.resolve(seat.at ?? live?.cwd ?? asleep?.cwd ?? saved?.cwd ?? seatCwd ?? this.#peers.folder?.(room.log.about?.cwd) ?? room.log.about?.cwd);
         const initialMode = seat.mode;
         const initialModel = seat.model;
         const initialEffort = seat.effort;
@@ -1859,7 +1862,7 @@ export class Rooms {
 
   async work(key, args) {
     await this.#loaded;
-    const invited = args.invite !== undefined ? await this.#prepareInvite(args.invite) : [];
+    const invited = args.invite !== undefined ? await this.#prepareInvite(args.invite, key) : [];
     if (!str(args.room) && str(args.title)) {
       const begin = await this.#prepareBegin(key, args);
       if (1 + begin.specs.length + invited.length > MAX_SEATS) {
@@ -1934,7 +1937,7 @@ export class Rooms {
   }
 
   /** Validate regular-member `work(invite)` entries; permission `mode` is forbidden here. */
-  async #prepareInvite(rawInvite) {
+  async #prepareInvite(rawInvite, by) {
     if (!Array.isArray(rawInvite)) {
       if (typeof rawInvite !== 'string' && (!rawInvite || typeof rawInvite !== 'object')) {
         throw new PeerError('invite must be an array of agents');
@@ -1944,12 +1947,17 @@ export class Rooms {
     if (list.length === 0) return [];
     if (list.length > MAX_SEATS) throw new PeerError(`a room can have at most ${MAX_SEATS} active members`);
     const there = await this.#agents();
-    return list.map(item => {
+    const seatOf = async spec => {
+      if (there.some(({ id }) => id === spec)) return this.#seatFor(there, spec);
+      const open = !spec.includes('@') && spec.includes('/') && this.#peers.describe(spec);
+      if (open) this.#mayHave(spec, by);
+      return open ? { agent: open.agent, label: open.label, session: spec } : this.#savedSeat(there, spec, by);
+    };
+    return Promise.all(list.map(async item => {
       if (typeof item === 'string') {
         const agentSpec = str(item);
         if (!agentSpec) throw new PeerError('each invited member needs an agent');
-        if (!there.some(({ id }) => id === agentSpec)) throw new PeerError(`there is no ${agentSpec}; call peers to see who is here`);
-        return { ...this.#seatFor(there, agentSpec), customName: '' };
+        return { ...await seatOf(agentSpec), customName: '' };
       }
       if (!item || typeof item !== 'object' || Array.isArray(item)) {
         throw new PeerError('each invited member must be an agent name or object');
@@ -1959,47 +1967,80 @@ export class Rooms {
       }
       const agentSpec = str(item.agent);
       if (!agentSpec) throw new PeerError('each invited member needs an agent');
-      if (!there.some(({ id }) => id === agentSpec)) throw new PeerError(`there is no ${agentSpec}; call peers to see who is here`);
       const customName = item.name !== undefined && item.name !== null ? validateSeatName(item.name) : '';
       const model = str(item.model).slice(0, 256) || undefined;
       const effort = str(item.effort).slice(0, 128) || undefined;
       const cwd = str(item.cwd).slice(0, 4096) || undefined;
       return {
-        ...this.#seatFor(there, agentSpec),
+        ...await seatOf(agentSpec),
         customName,
         ...(cwd ? { cwd } : {}),
         ...(model ? { model } : {}),
         ...(effort ? { effort } : {}),
       };
-    });
+    }));
   }
 
   async #prepareBegin(key, { title, with: others = [] }) {
     const { cwd, agent, label } = this.#peers.describe(key), agents = await this.#agents();
     const names = (Array.isArray(others) ? others : [others]).map(str).filter(Boolean);
     const liveKeys = new Set([key]);
-    const specs = names.map(name => {
+    const specs = await Promise.all(names.map(async name => {
+      if (name.includes('/')) {
+        if (liveKeys.has(name)) throw new PeerError(`${name} is already in this room`);
+        liveKeys.add(name);
+      }
       const open = this.#peers.describe(name);
       if (open?.agent && !open.out) {
-        if (name.includes('/')) {
-          if (liveKeys.has(name)) throw new PeerError(`${name} is already in this room`);
-          liveKeys.add(name);
-        }
         if (open.host && open.host !== this.#self) {
           const rawLabel = agents.find(each => each.agent === open.agent && each.host === open.host)?.label ?? open.label;
           const spec = { agent: open.agent, label: rawLabel, host: open.host };
           if (!name.includes('/')) return spec;
-          if (!this.others.supports(open.host, 'seatSession')) throw new PeerError('update the remote host to invite an existing conversation, or invite the agent by name');
-          const session = this.others.sessions().find(each => each.key === name);
-          if (!session) throw new PeerError(`there is no open conversation ${name}`);
-          return { ...spec, session: stripHost(name) };
+          return { ...spec, session: await this.#existing(name, open.host, key) };
         }
+        if (name.includes('/')) this.#mayHave(name, key);
         return { agent: open.agent, label: open.label, key: name };
       }
-      if (!agents.some(({ id }) => id === name)) throw new PeerError(`there is no ${name}; call peers to see who is here`);
-      return this.#seatFor(agents, name);
-    });
+      return agents.some(({ id }) => id === name) ? this.#seatFor(agents, name) : this.#savedSeat(agents, name, key);
+    }));
     return { title: str(title), cwd, agent, label, key, specs };
+  }
+
+  /** `by` may have been told to leave this conversation of this host alone. */
+  #mayHave(name, by) {
+    if (this.#peers.past?.barredFor(by, name)) throw pastError('gone', name);
+  }
+
+  /** One conversation has one seat in a room; its name alone does not tell it from one on another device. */
+  #apart(items, { log, seats } = { seats: new Map() }) {
+    const nameOf = (host, session) => `${session}@${host ?? this.#self}`, used = new Set();
+    for (const { id, node, key, handle, requested, session } of seats.values()) {
+      const own = node === this.#self ? key ?? handle ?? requested : log.all().some(({ seatRebind }) => seatRebind?.seat === id && seatRebind.reset) ? undefined : session;
+      if (own) used.add(nameOf(node, own));
+    }
+    for (const { host, session } of items) {
+      if (!session) continue;
+      if (used.has(nameOf(host, session))) throw new PeerError(`session ${session} is already bound in this room`);
+      used.add(nameOf(host, session));
+    }
+  }
+
+  /** A conversation on another device as its seat names it, once that device says it can be had; `by` who invites it. */
+  async #existing(name, host, by) {
+    if (!this.others.supports(host, 'seatSession')) throw new PeerError('update the remote host to invite an existing conversation, or invite the agent by name');
+    if (this.#peers.past && this.others.supports(host, 'find')) await this.#peers.past.about(name, by);
+    else if (!this.others.sessions().some(each => each.key === name)) throw new PeerError(`there is no open conversation ${name}; ${this.others.nameOf(host)} has to be updated before one that is closed can be named`);
+    return stripHost(name);
+  }
+
+  /** A seat for a conversation that is not open, by its address. */
+  async #savedSeat(agents, name, by) {
+    const there = agents.find(({ id }) => id === (name.includes('@') ? `${name.split('/')[0]}@${name.split('@')[1]}` : name.split('/')[0]));
+    if (!name.includes('/') || name.startsWith('room/') || !there || !this.#peers.past) throw new PeerError(`there is no ${name}; call peers to see who is here`);
+    const spec = this.#seatFor(agents, there.id);
+    if (spec.host && spec.host !== this.#self) return { ...spec, session: await this.#existing(name, spec.host, by) };
+    await this.#peers.past.about(name, by);
+    return { ...spec, session: stripHost(name) };
   }
 
   /** Agents that can have a seat, here and on other hosts. */
@@ -2025,6 +2066,7 @@ export class Rooms {
         throw new PeerError(`a room can have at most ${MAX_SEATS} active members`);
       }
       const reservedNames = new Set(invite.map(item => item.customName).filter(Boolean));
+      this.#apart(invite, tx);
       const addedSeats = [];
       for (const item of invite) {
         const created = tx.sit(seat.id, {
@@ -2035,6 +2077,7 @@ export class Rooms {
           cwd: item.cwd,
           model: item.model,
           effort: item.effort,
+          session: item.session,
           reservedNames,
           uniqueId: true,
         });
@@ -2244,9 +2287,9 @@ export class Rooms {
       const mode = str(item.mode) || modes[agentSpec] || undefined;
       const model = str(item.model) || undefined;
       const effort = str(item.effort) || undefined;
-      const session = str(item.session) || undefined;
+      const session = stripHost(str(item.session)) || undefined;
       if (session) {
-        if (host !== this.#self) throw new PeerError('session handle can only be bound on the seat host');
+        if (str(item.session).includes('@') && str(item.session).split('@')[1] !== host) throw new PeerError(`session ${item.session} is not on the device of ${agentSpec}`);
         if (!session.startsWith(`${spec.agent}/`) || !session.slice(spec.agent.length + 1).trim()) {
           throw new PeerError(`session ${session} does not belong to ${spec.agent}`);
         }
@@ -2254,6 +2297,12 @@ export class Rooms {
       const isFirst = item.first !== undefined ? item.first === true : first.includes(agentSpec);
       return { ...spec, host, customName, cwd, mode, model, effort, session, first: isFirst };
     });
+  }
+
+  /** The person may name conversations on other devices: each has to say that it can be had. */
+  async #had(members) {
+    await Promise.all(members.map(({ session, host }) => session && host !== this.#self && this.#existing(`${session}@${host}`, host)));
+    return members;
   }
 
   /** `folders`: where members on other hosts work, by host. `modes`: initial permission mode per agent spec. `each`: all answer the same on their own, then one puts it together. `first`: those of `agents` that start on it at once, when it is not the first alone. `members`: structured per-member specs supporting multiple instances of the same backend. */
@@ -2264,17 +2313,13 @@ export class Rooms {
       ? members
       : (Array.isArray(agents) ? agents.map(agent => ({ agent })) : []);
     if (rawMembers.length === 0) throw new PeerError('pick agents that can be reached');
-    const resolved = this.#resolveMembers(there, rawMembers, { folders, modes, first });
+    const resolved = await this.#had(this.#resolveMembers(there, rawMembers, { folders, modes, first }));
     const { room } = await this.#transact(null, () => {
       const tx = this.#stage(shortId());
       tx.put(YOU, { open: { title: (title || headline(text)).slice(0, 120), cwd, ...(each ? { each } : {}) } });
       const reservedNames = new Set(resolved.map(item => item.customName).filter(Boolean));
-      const usedSessions = new Set();
+      this.#apart(resolved);
       const seats = resolved.map(item => {
-        if (item.session) {
-          if (usedSessions.has(item.session)) throw new PeerError(`session ${item.session} is already bound in this room`);
-          usedSessions.add(item.session);
-        }
         return tx.sit(YOU, {
           agent: item.agent,
           label: item.label,
@@ -2284,7 +2329,7 @@ export class Rooms {
           mode: item.mode,
           model: item.model,
           effort: item.effort,
-          key: item.session,
+          ...(item.host && item.host !== this.#self ? { session: item.session } : { key: item.session }),
           reservedNames,
         });
       });
@@ -2328,7 +2373,7 @@ export class Rooms {
     await this.#loaded;
     const room = this.#known(id);
     const there = await this.#agents();
-    const resolved = this.#resolveMembers(there, members);
+    const resolved = await this.#had(this.#resolveMembers(there, members));
     const { result: createdSeats } = await this.#transact(room, () => {
       const current = this.#known(id);
       if (current.seats.size + resolved.length > MAX_SEATS) {
@@ -2336,17 +2381,8 @@ export class Rooms {
       }
       const tx = this.#stage(current.id, current);
       const reservedNames = new Set(resolved.map(item => item.customName).filter(Boolean));
-      const usedSessions = new Set(
-        [...current.seats.values()]
-          .filter(seat => seat.node === this.#self)
-          .map(seat => seat.key ?? seat.handle)
-          .filter(Boolean),
-      );
+      this.#apart(resolved, current);
       const created = resolved.map(item => {
-        if (item.session) {
-          if (usedSessions.has(item.session)) throw new PeerError(`session ${item.session} is already bound in this room`);
-          usedSessions.add(item.session);
-        }
         return tx.sit(YOU, {
           agent: item.agent,
           label: item.label,
@@ -2356,7 +2392,7 @@ export class Rooms {
           mode: item.mode,
           model: item.model,
           effort: item.effort,
-          key: item.session,
+          ...(item.host && item.host !== this.#self ? { session: item.session } : { key: item.session }),
           reservedNames,
           uniqueId: true,
         });

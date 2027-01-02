@@ -8,6 +8,7 @@ import { agentFailure, agentString, createAgentCommands, runAgentCommand } from 
 import { takeFrames, watchFrames } from './link.js';
 import { remoteAgentError, watchAgent } from './watch.js';
 import { mountDshPeer } from './dsh-peer.js';
+import { aside, entered, offerEntry, welcome } from './hive-entry.js';
 import { readAgentImage } from './image-bytes.js';
 import { anyAgentInstalled } from './login.js';
 import { isAndroidPhoneHost, PhoneMcpProxy } from './phone-mcp.js';
@@ -124,7 +125,22 @@ export function mountAgentHost(ctx, { hub: injected, skips, getPluginMcpServers,
     dsh.use(hub.peers);
     return hub;
   };
-  const dsh = mountDshPeer(ctx, { getPeers: () => getHub().peers, peerDefaults: () => getHub().peerDefaults, wanted: () => anyAgentInstalled(dataRoot), skips });
+  const wanted = () => anyAgentInstalled(dataRoot);
+  const dsh = mountDshPeer(ctx, { getPeers: () => getHub().peers, peerDefaults: () => getHub().peerDefaults, wanted, skips });
+  const letIn = agent => dsh.join(`dsh/${agent.session.id}`);
+  offerEntry(ctx, {
+    offers: agent => {
+      if (skips?.(agent) || wanted()) return false;
+      if (entered(agent.session)) void letIn(agent).catch(error => ctx.logger?.warn?.(`hive: a conversation has no tools (${error.message})`));
+      return true;
+    },
+    enter: async (agent, args, signal) => {
+      const { peers } = getHub(), key = `dsh/${agent.session.id}`, text = await aside(peers, key, args, signal);
+      if (text !== undefined) return text;
+      await letIn(agent);
+      return welcome(peers, key, signal);
+    },
+  });
   ctx.provide(SERVICE, createAgentRemote(ctx, { getHub }));
   ctx.inject(['typert'], registryCtx => { registryCtx.get('typert').register(AGENT_REMOTE_METADATA); });
   ctx.effect(() => async () => {

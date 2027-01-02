@@ -3760,6 +3760,15 @@ class L10nRu extends L10n {
   String get peersToolRead => 'Прочитать чат';
 
   @override
+  String get peersToolFind => 'Найти чаты';
+
+  @override
+  String get peersToolPrivate => 'Изменить приватность';
+
+  @override
+  String get peersToolHive => 'Открыть инструменты улья';
+
+  @override
   String peersAsk(String agent) {
     return 'Спросить $agent';
   }

@@ -303,7 +303,7 @@ export class Later {
     if (live(thing.task) || thing.unsaved) await this.#cancel(thing);
   }
 
-  async #cancel(thing) {
+  #stop(thing) {
     const { task, root, ask } = thing, sent = task.state === 'sent';
     if (live(task)) {
       this.#turn(task, 'cancelled');
@@ -312,8 +312,22 @@ export class Later {
     }
     // Asked again after this failed, it has to be written down still.
     thing.unsaved = true;
+  }
+
+  async #cancel(...things) {
+    for (const thing of things) this.#stop(thing);
     await this.#save();
-    thing.unsaved = false;
+    for (const thing of things) thing.unsaved = false;
+  }
+
+  /** Its conversation is private now: what it set is taken back, and nobody is told of it any more. */
+  async drop(key) {
+    await this.ready;
+    const things = [...this.#things.values()].filter(({ task }) => task.by === key);
+    if (things.length === 0) return;
+    try { await this.#cancel(...things); } finally {
+      for (const { task: { id } } of things) this.#node.feed('hive').append({ later: { id, state: 'cancelled' } }, { k: `l/${id}`, x: `l/${id}` });
+    }
   }
 
   // ── when it goes off ───────────────────────────────────────────────────────

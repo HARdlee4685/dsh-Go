@@ -3639,6 +3639,15 @@ class L10nEn extends L10n {
   String get peersToolRead => 'Read a conversation';
 
   @override
+  String get peersToolFind => 'Find conversations';
+
+  @override
+  String get peersToolPrivate => 'Change who can see this';
+
+  @override
+  String get peersToolHive => 'Open hive tools';
+
+  @override
   String peersAsk(String agent) {
     return 'Ask $agent';
   }

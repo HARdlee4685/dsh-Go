@@ -3534,6 +3534,15 @@ class L10nZh extends L10n {
   String get peersToolRead => '看对话';
 
   @override
+  String get peersToolFind => '查找对话';
+
+  @override
+  String get peersToolPrivate => '设置私密';
+
+  @override
+  String get peersToolHive => '打开蜂巢工具';
+
+  @override
   String peersAsk(String agent) {
     return '问 $agent';
   }

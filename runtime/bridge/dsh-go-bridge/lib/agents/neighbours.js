@@ -17,6 +17,8 @@
 //   {readOf: id, text | content | failed}             that, or an error code
 //   {menu: id, agent, refresh, lang}                  what can this agent of yours be set up with?
 //   {menuOf: id, text | content | failed}             its option lists, or an error code
+//   {past: id, op, args, reader}                      find, read or put away saved conversations of yours (past.js)
+//   {pastOf: id, text | content | failed}             that as JSON, or an error code
 //   {room: {...}}                                     about a room both are in (rooms.js)
 //   {event, text, from}                               somebody announced it (later.js)
 //   {post: id, ...}                                   any of the first ones, kept on disk until it is {posted: id} (post-line.js)
@@ -25,6 +27,7 @@
 import { cleanCard } from './device-card.js';
 import { AgentError } from './errors.js';
 import { PeerBodies } from './peer-bodies.js';
+import { pastError } from './past.js';
 import { shareError } from './peer-shares.js';
 import { arrivedWith, plain } from './peer-with.js';
 import { PeerError } from './peers.js';
@@ -152,6 +155,7 @@ export class Neighbours {
         const freed = before === entry && prev?.sessions?.some(old => old.room && (old.busy || old.waiting)
           && !nextSessions.some(cur => cur.room === old.room && cur.seat === old.seat && (cur.busy || cur.waiting)));
         this.#hosts.set(here.id, { id: here.id, name: here.name, agents: here.agents ?? [], sessions: nextSessions, features: here.features, card: cleanCard(here.card), at: entry });
+        this.#peers.past?.met(here.id, here.name);
         entry.inbox ??= this.#node.listen(entry.node);
         if (before !== entry) {
           this.#peers.post?.met(here.id);
@@ -209,6 +213,16 @@ export class Neighbours {
     return this.#hosts.get(host)?.name ?? 'another device';
   }
 
+  /** Every other device of the last days, also those out of reach: `{host, name}`. */
+  known() {
+    return [...new Map([...this.#peers.past?.devices() ?? [], ...[...this.#hosts.values()].map(({ id, name }) => [id, name])])]
+      .filter(([host]) => host !== this.#rooms.self).map(([host, name]) => ({ host, name: name ?? 'another device' }));
+  }
+
+  away() {
+    return this.known().filter(({ host }) => !this.reaches(host));
+  }
+
   /** The node currently serving `host`, for on-demand feed subscription before `hive` catches up. */
   nodeOf(host) {
     return this.#hosts.get(host)?.at?.node;
@@ -252,7 +266,7 @@ export class Neighbours {
 
   /** Our own sessions as others know them. */
   #ours(key) {
-    return { from: `${key}@${this.#rooms.self}`, label: this.#peers.describe(key)?.label ?? this.#rooms.labelOf(key) };
+    return { from: `${key}@${this.#rooms.self}`, label: this.#peers.own(key)?.label ?? this.#rooms.labelOf(key) };
   }
 
   ask(ask, folder) {
@@ -377,23 +391,30 @@ export class Neighbours {
   }
 
   /** What was said in a conversation another host shared with this one. */
-  async readShared({ id: share, host }, { count, before }, signal) {
-    const address = `share/${share}@${host}`, entry = this.#hosts.get(host)?.at;
+  async readShared({ id: share, host }, { count, before, reader }, signal) {
+    const address = `share/${share}@${host}`;
     if (!this.reaches(host)) throw new PeerError(`${address} is on ${this.nameOf(host)}, which is out of reach now; read it when that device is back`);
     if (!this.supports(host, 'with')) throw new PeerError(`${this.nameOf(host)} has to be updated before its conversations can be read`);
-    const id = `r${++this.#asked}`;
+    const { failed, said } = await this.#request(host, id => ({ read: id, share, count, before, reader }), signal,
+      `${this.nameOf(host)} did not send ${address} in time; try again`, `${this.nameOf(host)} went out of reach before it sent ${address}`);
+    if (failed) throw shareError(failed, address);
+    return said;
+  }
+
+  /** What `host` replies to `body(id)`: `{said}`, the whole text, or `{failed}`. */
+  async #request(host, body, signal, late, lost) {
+    const entry = this.#hosts.get(host).at, id = `r${++this.#asked}`;
     let timer, abort;
     try {
       const { text, content, failed } = await new Promise((done, reject) => {
-        const fail = () => reject(new PeerError(`${this.nameOf(host)} went out of reach before it sent ${address}`));
-        timer = setTimeout(() => reject(new PeerError(`${this.nameOf(host)} did not send ${address} in time; try again`)), READ_MS);
+        const fail = () => reject(new PeerError(lost));
+        timer = setTimeout(() => reject(new PeerError(late)), READ_MS);
         abort = () => reject(signal.reason);
         signal?.addEventListener('abort', abort, { once: true });
         entry.reads.set(id, { done, fail });
-        this.tell(host, { read: id, share, count, before });
+        this.tell(host, body(id));
       });
-      if (failed) throw shareError(failed, address);
-      return content ? await this.bodies.read(entry.node, content, signal) : String(text);
+      return failed ? { failed } : { said: content ? await this.bodies.read(entry.node, content, signal) : String(text) };
     } finally {
       clearTimeout(timer);
       signal?.removeEventListener('abort', abort);
@@ -402,10 +423,10 @@ export class Neighbours {
   }
 
   /** `host` is the one behind this link, whatever the message says. All devices linked here are the same person's. */
-  async #tellShared({ host, node }, { read, share, count, before }) {
+  async #tellShared({ host, node }, { read, share, count, before, reader }) {
     let reply;
     try {
-      const text = await this.#peers.shared(share, { host }, { count, before }), own = `read/${++this.#asked}`;
+      const text = await this.#peers.shared(share, { host }, { count, before, reader }), own = `read/${++this.#asked}`;
       if (this.nodeOf(host) !== node) return;
       reply = this.bodies.publish(node, text, own);
       if (reply.content) setTimeout(() => this.bodies.release(own), 2 * READ_MS).unref?.();
@@ -413,6 +434,33 @@ export class Neighbours {
       reply = { failed: error.code ?? 'gone' };
     }
     if (this.nodeOf(host) === node) this.tell(host, { readOf: read, ...reply });
+  }
+
+  /** `op` on the saved conversations of `host`, for the conversation behind `reader`. */
+  async past(host, op, args, reader, signal) {
+    const name = this.known().find(each => each.host === host)?.name ?? this.nameOf(host), address = `${args.key}@${host}`;
+    if (!this.reaches(host)) throw new PeerError(`${name} is out of reach now; try again when that device is back`);
+    if (!this.supports(host, 'find')) throw new PeerError(`${name} runs an older DSH Go that cannot search or read saved conversations; it has to be updated first`);
+    const reply = await this.#request(host, id => ({ past: id, op, args, reader }), signal, `${name} did not answer in time; try again`, `${name} went out of reach before it answered`);
+    if (reply.failed === 'not-kept') throw new PeerError(`${name} could not write this to its disk, so nothing changed there. Tell the person`);
+    if (reply.failed === 'failed') throw new PeerError(`${name} could not do this; its saved conversations cannot be read right now`);
+    if (reply.failed) throw pastError(reply.failed, address, ` on ${name}`);
+    return JSON.parse(reply.said);
+  }
+
+  async #tellPast({ host, node }, { past: id, op, args, reader }) {
+    let reply;
+    try {
+      if (!this.#peers.past || !args || typeof args !== 'object' || !['string', 'undefined'].includes(typeof reader)) throw new Error('not a request');
+      const text = JSON.stringify(await this.#peers.past.answer(op, args, reader, AbortSignal.timeout(READ_MS))), own = `past/${++this.#asked}`;
+      if (this.nodeOf(host) !== node) return;
+      reply = this.bodies.publish(node, text, own);
+      if (reply.content) setTimeout(() => this.bodies.release(own), 2 * READ_MS).unref?.();
+    } catch (error) {
+      // Codes only: why it cannot be read may itself tell of a private one.
+      reply = { failed: ['gone', 'no-message', 'damaged', 'not-kept', 'unfinished'].includes(error.code) ? error.code : 'failed' };
+    }
+    if (this.nodeOf(host) === node) this.tell(host, { pastOf: id, ...reply });
   }
 
   /** An answer counts once the files that came with it are here, or will not be. */
@@ -483,6 +531,8 @@ export class Neighbours {
     else if (body.event) this.#peers.later?.heard(host, body);
     else if (body.read) void this.#tellShared(entry, body);
     else if (body.readOf) entry.reads.get(body.readOf)?.done(body);
+    else if (body.past) void this.#tellPast(entry, body);
+    else if (body.pastOf) entry.reads.get(body.pastOf)?.done(body);
     else if (body.stored) {
       if (!this.#peers.files?.stored(from, body)) return;
       this.#handing.get(body.stored)?.done();

@@ -18,6 +18,7 @@
 // other hosts are reached through `others` (neighbours.js); an ask that came from there is an
 // ask like any other with an `origin`, and takes part of the asker's budget with it.
 import { cardLine } from './device-card.js';
+import { mask } from './past-mask.js';
 import { arrivedMode, fits, hold, MidTurn, MODES, possible } from './mid-turn.js';
 import { shareError } from './peer-shares.js';
 import { allowOf, checkedQuote, extraOf, narrowed, plain, shareOf, wholeQuote, withBlock } from './peer-with.js';
@@ -74,6 +75,9 @@ const PEER_TOOL = /^(mcp__peers__|peers)/;
 const minutes = since => Math.round((Date.now() - since) / 60_000);
 const roomOf = ctx => ctx?.room ?? ctx?.root?.room;
 
+/** Who opens a conversation for what it has to see to itself. */
+const OWN = Symbol('own');
+
 export class Peers {
   #drivers;
   #parties = new Map(); // session key -> party
@@ -95,6 +99,8 @@ export class Peers {
   later;
   /** What is said is kept on disk (post.js), when the host keeps it. */
   post;
+  /** Saved conversations to find and read, and which of them are private (past.js). */
+  past;
   #delivered = 0;
   #order = 0;
   #logger;
@@ -125,7 +131,7 @@ export class Peers {
     this.post = post;
     post.attach({
       asks: this.#asks, parties: this.#parties, party: key => this.#party(key), deliver: party => this.#deliver(party),
-      settle: (...args) => this.#settle(...args), withdraw: ask => this.#withdraw(ask), reach: (...args) => this.#reach(...args),
+      settle: (...args) => this.#settle(...args), withdraw: ask => this.#withdraw(ask), reach: (key, from, folder) => this.#reach(key, from, folder, OWN),
       remember: (address, label) => this.#remember(address, label), keepAnswer: (ask, value) => this.#keepAnswer(ask, value),
       number: n => { this.#numbered = Math.max(this.#numbered, n); }, read: key => this.#driver(key)?.read(key),
     });
@@ -186,7 +192,8 @@ export class Peers {
 
   async around({ passive = false } = {}) {
     const agents = (await Promise.all(this.#drivers.map(driver => driver.agents({ passive }).catch(() => [])))).flat();
-    const sessions = this.#drivers.flatMap(driver => driver.sessions()).map(session => {
+    await this.past?.know(this.allKeys());
+    const sessions = this.#seen().map(session => {
       const { heard } = this.#parties.get(session.key)?.turn ?? {}, doing = this.#doing(session.key), modes = session.modes ?? this.describe(session.key)?.modes, still = session.busy && !session.waiting && Date.now() - heard > STILL;
       return { ...session, ...(doing ? { doing } : {}), ...(modes ? { modes } : {}), ...(still ? { still: heard } : {}) };
     });
@@ -198,6 +205,11 @@ export class Peers {
   }
 
   describe(key) {
+    return this.past?.hidden(key) ? undefined : this.own(key);
+  }
+
+  /** The same for the conversation itself, and for whom it is in touch with: also while it is private. */
+  own(key) {
     return this.#away(key) ? this.others.describe(key) : this.#driver(key)?.describe(key);
   }
 
@@ -228,6 +240,7 @@ export class Peers {
 
   /** A session with `agent`: the one `key` names while it can be had, else a new one, of which `afresh` is told. */
   async open(agent, cwd, key, afresh, options) {
+    if (key && this.past?.hidden(key)) { afresh?.(); key = undefined; }
     if (key && this.describe(key)) {
       const desc = this.describe(key);
       if (options?.mode) await this.setMode(key, options.mode);
@@ -523,6 +536,10 @@ export class Peers {
   /** One tool call by the session `key`; the text the agent gets back. */
   async call(key, tool, args = {}, signal) {
     signal?.throwIfAborted();
+    args ??= {}; // none at all comes as null from WebDSH
+    await this.past?.know([key]);
+    const asked = await this.past?.check(key, tool, args);
+    signal?.throwIfAborted();
     const party = this.#party(key);
     // A manually resumed DSH session can load the hub after turn/start.
     // Check once, after the saved seats are available, even for a cold start.
@@ -537,9 +554,17 @@ export class Peers {
     party.turn.ctx ??= party.bound ? { spent: 0, with: { allow: party.bound }, ...(party.chain ? { root: party.chain } : {}) } : party.chain;
     switch (tool) {
       case 'peers': return this.#list(key);
-      case 'send': return this.#send(party, args, signal);
+      case 'send': {
+        if (!asked) return this.#send(party, args, signal);
+        const sent = await this.#send(party, { ...args, ...(args.mode === 'interrupt' ? {} : { quote: undefined }) }, signal);
+        // No host tells which conversation a note to a mere name went to.
+        const back = args.expect_reply === false && this.#away(args.to) && !args.to.includes('/') ? 'but cannot write back: for that, ask it instead' : 'and can write back';
+        return `${sent} It now sees the address of this private conversation and what you send it, ${back}. Nobody else can find, read or write to it. Tell the person.`;
+      }
       case 'wait': return this.#wait(party, args, signal);
       case 'read': return this.#read(key, args, signal);
+      case 'find': if (this.past) return plain(await this.past.find(key, args, signal)); break;
+      case 'private': if (this.past) return plain(await this.past.mark(key, args, signal)); break;
       case 'work': {
         if (!this.rooms) break;
         const bound = boundOf(party.turn.held.findLast(open) ?? party.turn.ctx);
@@ -553,9 +578,11 @@ export class Peers {
 
   async #list(me) {
     const agents = [...(await Promise.all(this.#drivers.map(driver => driver.agents()))).flat(), ...this.others?.agents() ?? []];
-    const sessions = this.#drivers.flatMap(driver => driver.sessions()).filter(({ key }) => key !== me);
+    const sleeping = this.rooms?.asleep?.(me) ?? [];
+    await this.past?.know([...this.allKeys(), ...sleeping.map(({ key }) => key)]);
+    const sessions = this.#seen().filter(({ key }) => key !== me);
     const liveKeys = new Set([me, ...sessions.map(({ key }) => key)]);
-    const asleep = (this.rooms?.asleep?.(me) ?? []).filter(({ key }) => !liveKeys.has(key));
+    const asleep = sleeping.filter(({ key }) => !liveKeys.has(key) && !this.past?.hidden(key));
     // A seat stays known while the program its agent runs in is closed: nothing can be sent to it then.
     const remoteSessions = (this.others?.sessions?.() ?? []).filter(({ key }) => this.describe(key));
     const rooms = this.rooms?.mine(me) ?? [];
@@ -566,12 +593,58 @@ export class Peers {
     if (sessions.length > 0 || asleep.length > 0) lines.push('', 'Conversations already open here (send to the address):',
       ...sessions.map(({ key, label, title, cwd, busy }) => `- ${key}: ${label}${title ? `, "${title}"` : ''}, in ${cwd}, ${this.#busyWords(key, busy)}`),
       ...asleep.map(({ key, label, cwd, room, seat }) => `- ${key}: ${label}${cwd ? `, in ${cwd}` : ''}, asleep (room/${room}/${seat})`));
-    const lapsed = this.#drivers.flatMap(driver => driver.lapsed?.() ?? []).filter(({ key }) => !liveKeys.has(key));
+    const lapsed = this.#drivers.flatMap(driver => driver.lapsed?.() ?? []).filter(({ key }) => !liveKeys.has(key) && !this.past?.hidden(key));
     if (lapsed.length > 0) lines.push('', 'Conversations that did not come back after a restart (nothing sent to these arrives):',
       ...lapsed.map(({ key, label, why }) => `- ${key}: ${label}, ${plain(why).replace(/\s+/g, ' ').trim()}`));
     if (remoteSessions.length > 0) lines.push('', 'Conversations open on other devices (send to the address):',
       ...remoteSessions.map(({ key, label, title, cwd, busy, on }) => `- ${key}: ${label}, on ${on}${title ? `, "${title}"` : ''}${cwd ? `, in ${cwd}` : ''}, ${this.#busyWords(key, busy)}`));
+    const away = this.others?.away?.() ?? [];
+    if (away.length > 0) lines.push('', `Devices known but out of reach now: ${away.map(({ host, name }) => `${name} (${host})`).join(', ')}.`);
+    if (this.past?.trouble) lines.push('', this.past.trouble);
     return lines.join('\n');
+  }
+
+  // ── for past.js ────────────────────────────────────────────────────────────
+
+  /** The sessions here that are not private. */
+  #seen() {
+    return this.#drivers.flatMap(driver => driver.sessions()).filter(({ key }) => !this.past?.hidden(key));
+  }
+
+  allKeys() {
+    return this.#drivers.flatMap(driver => driver.sessions()).map(({ key }) => key);
+  }
+
+  openKeys() {
+    return this.#seen().map(({ key }) => key);
+  }
+
+  /** The person took it out of the hive. */
+  left(key) {
+    return Boolean(this.#driver(key)?.left?.(key));
+  }
+
+  messages(key) {
+    return this.#driver(key)?.read(key);
+  }
+
+  /** What the person wrote in this conversation themselves, in this run, oldest first. */
+  async typed(key) {
+    const driver = this.#driver(key);
+    return ((driver?.typed ? await driver.typed(key) : await driver?.read(key)) ?? []).filter(({ own }) => own);
+  }
+
+  /** It is private from now on: nothing of it goes on in the hive. To others it has ended. Throws at the end when something could not be written. */
+  async hide(keys) {
+    const failed = [];
+    for (const key of keys) {
+      this.gone(key);
+      for (const step of [() => this.later?.drop(key), () => this.shares?.stopAll(key), () => this.rooms?.forgetSession(key)]) {
+        try { await step(); } catch (error) { failed.push(error); }
+      }
+    }
+    this.rooms?.look();
+    if (failed.length > 0) throw failed[0];
   }
 
   async #send(party, { to, folder, message, reply_to: replyTo, expect_reply: expectReply = true, cancel, mode, wake = false, ...rest }, signal) {
@@ -649,9 +722,10 @@ export class Peers {
     let key, files, share;
     if (charged) root.lent = (root.lent ?? 0) + 1;
     try {
-      if (extra.files) files = await this.files.offer(node, extra.files, this.describe(party.key)?.cwd);
+      if (extra.files) files = await this.files.offer(node, extra.files, this.own(party.key)?.cwd);
       key = await this.#reach(to, party.key, folder);
       checkSender();
+      this.past?.contact(party.key, key);
       if (files && !away) files = await this.files.take(undefined, files, signal);
       if (extra.share) share = await this.shares.grant(party.key, { ...(away ? { host } : { to: key }), since: said[0]?.id });
       if (files || share) checkSender();
@@ -737,7 +811,7 @@ export class Peers {
 
   /** How a message gets to `key` right now: undefined for one that is free, 'queue' when it has to wait. */
   #way(key, mode = 'steer') {
-    const known = this.describe(key);
+    const known = this.own(key);
     if (!this.#away(key)) {
       const party = this.#parties.get(key);
       if (!party?.turn) return undefined;
@@ -754,7 +828,7 @@ export class Peers {
 
   #wayWords(key, way, wanted = 'steer') {
     if (way === undefined || way === 'wait') return '';
-    const known = this.describe(key), doing = this.#away(key) ? known?.doing : this.#doing(key), at = doing ? ` It is ${this.#atWords(doing)}.` : '';
+    const known = this.own(key), doing = this.#away(key) ? known?.doing : this.#doing(key), at = doing ? ` It is ${this.#atWords(doing)}.` : '';
     if (way === 'interrupt') return `${at} That is broken off for this.`;
     if (way === 'steer') return `${at} ${wanted === 'interrupt' ? 'It cannot be interrupted, but it' : 'It'} sees this at its next step.`;
     return wanted === 'queue' ? '' : `${at} It is busy and can only be queued for: it gets this when its turn is over.`;
@@ -782,7 +856,7 @@ export class Peers {
   async #answerWith(party, ask, message, paths, signal) {
     const { origin } = ask, who = this.#name(ask.from);
     if (origin) this.#understands(origin.host);
-    let files = await this.files.offer(origin?.node, paths, this.describe(party.key)?.cwd);
+    let files = await this.files.offer(origin?.node, paths, this.own(party.key)?.cwd);
     try {
       if (!origin) files = await this.files.take(undefined, files, signal);
       signal?.throwIfAborted();
@@ -816,10 +890,13 @@ export class Peers {
   }
 
   /** An address as it is, or a new session with an agent: in `folder`, else where its caller works. */
-  async #reach(to, from, folder) {
-    if (this.describe(to)) return to;
-    const fallbackCwd = folder ?? (from && this.describe(from)?.cwd);
-    if (!this.#away(to) && to.includes('/')) {
+  async #reach(to, from, folder, by = from) {
+    await this.past?.know([to]);
+    const closed = this.past !== undefined && by !== OWN
+      && ((this.past.hidden(to) && !this.past.admits(to, by)) || (by !== undefined && this.past.barredFor(by, to)));
+    if (!closed && this.own(to)) return to;
+    const fallbackCwd = folder ?? (from && this.own(from)?.cwd);
+    if (!closed && !this.#away(to) && to.includes('/')) {
       const resumed = await this.#driver(to)?.resume?.(to, folder, fallbackCwd, from);
       if (resumed) {
         this.rooms?.resumed?.(resumed);
@@ -906,7 +983,7 @@ export class Peers {
     const limit = Math.min(WAIT_MS, Math.max(1, Number(seconds) || WAIT_MS / 1000) * 1000);
     return new Promise((resolve, reject) => {
       const abort = () => { this.#release(party, undefined, true); reject(signal.reason); };
-      const timer = setTimeout(() => this.#release(party, `Still waiting for ${coming.filter(open).map(ask => `${ask.id} (${this.#name(ask.to)}: ${ask.accepted ? 'accepted, ' : ''}${ask.sending ? 'its files are still on their way' : this.post?.words(ask) ?? this.#stateOf(ask.to)})`).join(', ')}. Call wait again, or end your turn: you will be woken with the answer.`), limit);
+      const timer = setTimeout(() => this.#release(party, `Still waiting for ${coming.filter(open).map(ask => `${ask.id} (${this.#name(ask.to)}: ${ask.accepted ? 'accepted, ' : ''}${ask.sending ? 'its files are still on their way' : this.post?.words(ask) ?? this.#stateOf(ask.to, party.key)})`).join(', ')}. Call wait again, or end your turn: you will be woken with the answer.`), limit);
       timer.unref?.();
       party.waiter = { resolve, stop: () => { clearTimeout(timer); signal?.removeEventListener('abort', abort); } };
       signal?.addEventListener('abort', abort, { once: true });
@@ -914,9 +991,10 @@ export class Peers {
     });
   }
 
-  /** What the one an ask is with is at, so whoever waits can tell slow from stuck. */
-  #stateOf(key) {
-    const known = this.describe(key), turn = this.#parties.get(key)?.turn;
+  /** What the one an ask of `by` is with is at, so whoever waits can tell slow from stuck. */
+  #stateOf(key, by) {
+    if (this.past?.hidden(key) && !this.past.admits(key, by)) return 'gone';
+    const known = this.own(key), turn = this.#parties.get(key)?.turn;
     if (!known) return 'gone';
     if (known.out) return 'its device cannot be reached right now';
     if (known.waiting) return 'waits for the person to allow or answer something';
@@ -979,7 +1057,7 @@ export class Peers {
     return [`Meanwhile, for ${ctx.id}, which you had put aside:`, ...parts, this.#asked(ctx, 'You can answer it now:')];
   }
 
-  async #read(key, { from, count = 5, before } = {}, signal) {
+  async #read(key, { from, count = 5, before, at, find, skip } = {}, signal) {
     const kept = this.#long.get(from);
     if (kept?.owner === key) {
       if (typeof kept.value !== 'string') {
@@ -994,12 +1072,14 @@ export class Peers {
       throw new PeerError(`there is no cut answer for ${from}; read only holds recent answers that came cut`);
     }
     if (this.rooms && typeof from === 'string' && from.startsWith('room/')) return plain(await this.rooms.read(key, from, { count, before }));
-    const share = shareOf(from);
+    const share = shareOf(from), args = { count, before, at, find, skip };
     if (share) {
+      if ((at ?? find ?? skip) !== undefined) throw new PeerError('at, find and skip are for an address, not for a share; use count and before');
       return plain(share.host && share.host !== this.rooms?.self
-        ? await this.others.readShared(share, { count, before }, signal)
-        : await this.shared(share.id, { to: key }, { count, before }));
+        ? await this.others.readShared(share, { count, before, reader: this.past?.reader(key) }, signal)
+        : await this.shared(share.id, { to: key }, { count, before, reader: this.past?.reader(key) }));
     }
+    if (this.past) return plain(await this.past.read(key, from, args, signal));
     if (typeof from === 'string' && this.#away(from)) throw new PeerError(`${from} is on another device; ask it instead`);
     const read = typeof from === 'string' ? await this.#driver(from)?.read(from) : undefined;
     if (!read) throw new PeerError(`there is no conversation ${from}; call peers to see which there are`);
@@ -1007,14 +1087,16 @@ export class Peers {
   }
 
   /** A conversation shared as `id` with `who` (peer-shares.js), as its host tells it. */
-  async shared(id, who, { count, before }) {
+  async shared(id, who, { count, before, reader }) {
     const { session, since } = await this.shares.find(id, who), driver = this.#driver(session);
+    await this.past?.know([session]);
+    if (this.past?.hidden(session) || this.past?.barred(reader, session)) throw shareError('not-shared', `share/${id}`);
     // A DSH conversation that is closed, or joined the hive again, can only be read from where it was shared.
     const attempt = async read => { try { return await read(); } catch { return undefined; } };
     const said = (since !== undefined && driver?.recall && await attempt(() => driver.recall(session, Number(since))))
       || await attempt(() => driver?.read(session));
     if (!said) throw shareError('gone', `share/${id}`);
-    const read = said.filter(({ aside }) => !aside);
+    const read = said.filter(({ aside }) => !aside).map(item => ({ ...item, text: mask(item.text) }));
     if (before !== undefined && !read.some(item => item.id === before)) throw shareError('no-message', `share/${id}`);
     return this.#shown(read, `share/${id}`, { count, before });
   }
@@ -1058,6 +1140,12 @@ export class Peers {
   #deliver(party) {
     const driver = this.#driver(party.key);
     if (!driver) return;
+    if (this.past?.hidden(party.key)) {
+      // What had come before it was private is not for it any more.
+      const late = party.inbox.filter(({ kind, from, ask }) => (kind === 'ask' || kind === 'note') && !this.past.admits(party.key, ask?.from ?? from));
+      party.inbox = party.inbox.filter(item => !late.includes(item));
+      for (const item of late) if (item.ask) this.#settle(item.ask, 'failed', 'its session ended'); else this.post?.undelivered(item, 'its session ended');
+    }
     if (party.turn) return this.#mid.pump(party);
     if (party.next || party.delivery || party.mid.size > 0) return;
     party.inbox = party.inbox.filter(item => {
@@ -1250,7 +1338,7 @@ export class Peers {
     if (to.startsWith('room/')) return this.rooms.reach(to, from);
     const cwd = await this.folder?.(folder);
     if (current && !current()) return;
-    return this.#reach(to, undefined, cwd);
+    return this.#reach(to, undefined, cwd, from);
   }
 
   /** What it is called, for when its host is gone. */
@@ -1265,6 +1353,7 @@ export class Peers {
     this.others.bodies.release(ask.wire);
     if (!to) { ask.accepted = true; return; }
     ask.to = to;
+    this.past?.contact(ask.from, to);
     this.#remember(to, this.describe(to)?.label);
   }
 
@@ -1301,7 +1390,7 @@ export class Peers {
   // ── words ──────────────────────────────────────────────────────────────────
 
   #name(key) {
-    const label = this.describe(key)?.label ?? this.#labels.get(key);
+    const label = this.own(key)?.label ?? this.#labels.get(key);
     return label ? `${plain(label)} (${key})` : key;
   }
 

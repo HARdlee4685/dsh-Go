@@ -60,6 +60,11 @@ export class PeerShares {
     return share;
   }
 
+  /** Every share of this conversation. */
+  async stopAll(session) {
+    if ([...(await this.#read()).values()].some(share => share.session === session)) await this.#change(all => { for (const [id, share] of all) if (share.session === session) all.delete(id); });
+  }
+
   /** Whether there was one to stop. */
   stop(id) {
     return this.#change(all => all.delete(id));

@@ -87,7 +87,7 @@ async function* decompress(raw) {
 }
 
 /** Not readline inside a pipeline: when its reader stops early or throws, that fails again where nobody can catch it. */
-async function* linesOf(file, compressed) {
+export async function* linesOf(file, compressed) {
   const raw = createReadStream(file);
   // Whatever goes wrong comes out of the loop below; stopping it closes both.
   const source = compressed ? decompress(raw) : raw;
